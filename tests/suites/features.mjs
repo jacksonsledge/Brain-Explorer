@@ -1,0 +1,58 @@
+// Slice view, pathways and damage, cranial nerves, and the bugs fixed in earlier rounds.
+import { openApp, screenXY } from '../lib.mjs';
+export const name = 'features';
+const wait = (p, ms) => p.waitForTimeout(ms);
+export default async function (browser) {
+  const problems = [], P = s => problems.push(s);
+  const p = await openApp(browser);
+  // --- slice view
+  await p.click('#bSlice'); await wait(p, 1500);
+  if (!Object.keys(await p.evaluate(() => window.__t.cutAt)).includes('thalamus')) P('slice: the default front cut does not pass through the thalamus');
+  for (const ax of ['x', 'y']) { await p.click(`.sc-dir button[data-ax="${ax}"]`); await wait(p, 800);
+    if (!Object.keys(await p.evaluate(() => window.__t.cutAt)).length) P('slice: the ' + ax + ' cut passes through nothing'); }
+  await p.evaluate(() => window.__t.select('amygdala')); await wait(p, 1200);
+  if (!(await p.evaluate(() => !!window.__t.cutAt.amygdala))) P('slice: choosing the amygdala did not move the cut through it');
+  await p.evaluate(() => window.__t.select(null)); await p.click('#bXray'); await wait(p, 400);
+  if (await p.evaluate(() => window.__t.cutOn)) P('slice: still on after turning on X-ray');
+  if (!(await p.$eval('#slicer', e => e.hidden))) P('slice: controls still shown after turning it off');
+  if (await p.evaluate(() => window.__t.cutMats().some(m => m.clippingPlanes && m.clippingPlanes.length))) P('slice: parts still clipped after turning it off');
+  // X-ray -> Slice -> X-ray keeps a chosen deep part
+  await p.evaluate(() => { window.__t.setXray(true); window.__t.select('hippocampus'); window.__t.setCut(true); }); await wait(p, 600);
+  if ((await p.evaluate(() => window.__t.selected)) !== 'hippocampus') P('slice: switching from X-ray dropped the chosen deep part');
+  await p.evaluate(() => window.__t.setXray(true)); await wait(p, 300);
+  if ((await p.evaluate(() => window.__t.selected)) !== 'hippocampus') P('slice: switching back to X-ray dropped the chosen deep part');
+  await p.evaluate(() => { window.__t.select(null); window.__t.setXray(false); });
+  // --- pathways and damage
+  for (const id of Object.keys(await p.evaluate(() => Object.fromEntries(Object.keys(window.__t.BP).map(k => [k, 1]))))) {
+    await p.evaluate(id => window.__t.select(id), id); await wait(p, 900);
+    if ((await p.evaluate(() => window.__t.bpShown)) !== id) { P(id + ': not shown when chosen'); continue; }
+    const n = await p.$$eval('.bp-sites .chip', x => x.length);
+    if (n < 2) P(id + ': fewer than two damage places');
+    for (let i = 0; i < n; i++) {
+      await p.click(`.bp-sites .chip >> nth=${i}`); await wait(p, 150);
+      const st = await p.evaluate(id => { const B = window.__t.BP[id]; return { grey: B.tubes.some(t => t.material.userData.uCut.value <= 1), marker: window.__t.marker, text: (document.querySelector('#bpOut') || {}).textContent || '' }; }, id);
+      if (!st.grey || !st.marker || st.text.length < 60) P(`${id}: damage place ${i} did not block the route, show the marker and explain`);
+    }
+    await p.click(`.bp-sites .chip >> nth=${n - 1}`); await wait(p, 100);
+    if ((await p.evaluate(() => window.__t.bpCut)) !== -1) P(id + ': choosing a damage place again did not clear it');
+  }
+  // tapping the shown route blocks it, even where it passes through a deep part
+  await p.evaluate(() => window.__t.select('bp_touch')); await wait(p, 5000);
+  const pt = await p.evaluate(() => { const c = window.__t.BP.bp_touch.curves[0].getPointAt(0.6); return [c.x, c.y, c.z]; });
+  const xy = await screenXY(p, pt); await p.mouse.click(xy[0], xy[1]); await wait(p, 300);
+  if ((await p.evaluate(() => window.__t.selected)) !== 'bp_touch' || (await p.evaluate(() => window.__t.bpCut)) < 0) P('pathways: tapping the touch route did not block it');
+  await p.evaluate(() => window.__t.setMode('sleep')); await wait(p, 300);
+  if (await p.evaluate(() => window.__t.bpMeshes.some(m => m.visible))) P('pathways: still visible outside the Brain view');
+  await p.evaluate(() => window.__t.setMode('brain')); await wait(p, 300);
+  // --- cranial nerves
+  await p.evaluate(() => window.__t.select('cn_fac')); await wait(p, 400);
+  const vis = await p.evaluate(() => window.__t.cnMeshes.filter(m => m.userData.full && m.visible).map(m => m.userData.region));
+  if (!vis.length || vis.some(x => x !== 'cn_fac')) P('cranial nerves: choosing the facial nerve did not show only its course');
+  await p.evaluate(() => window.__t.setMode('nerves')); await wait(p, 300);
+  if (!(await p.evaluate(() => window.__t.cnMeshes.every(m => !m.visible)))) P('cranial nerves: visible outside the Brain view');
+  // --- search: an exact name comes first, and Enter acts on what is typed
+  await p.evaluate(() => window.__t.setMode('brain')); await p.keyboard.press('/'); await wait(p, 200); await p.keyboard.type('pons'); await p.keyboard.press('Enter'); await wait(p, 400);
+  if ((await p.evaluate(() => window.__t.selected)) !== 'pons') P('search: "pons" then Enter did not open the Pons');
+  problems.push(...p.errs); await p.context().close();
+  return problems;
+}

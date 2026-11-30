@@ -1,0 +1,19 @@
+{
+  // The build scripts and the browser tests, which Node runs directly as TypeScript.
+  // Code inside page.evaluate(...) runs in the page, so the browser's types (DOM) are included too.
+  "compilerOptions": {
+    "noEmit": true,
+    "strict": true,
+    "noImplicitAny": false,
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "skipLibCheck": true
+  },
+  "include": ["scripts/**/*.ts", "tests/**/*.ts", "types/tools.d.ts"]
+}

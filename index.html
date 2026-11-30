@@ -681,6 +681,10 @@ if(typeof THREE!=='undefined'){
 ( function () {
 
 	class Pass {
+		                         
+		                           
+		                       
+		                                
 
 		constructor() {
 
@@ -695,9 +699,9 @@ if(typeof THREE!=='undefined'){
 
 		}
 
-		setSize( ) {}
+		setSize( width         , height          ) {}
 
-		render( ) {
+		render( renderer                      , writeBuffer                          , readBuffer                          , deltaTime         , maskActive           ) {
 
 			console.error( 'THREE.Pass: .render() must be implemented in derived pass.' );
 
@@ -716,6 +720,8 @@ if(typeof THREE!=='undefined'){
 	_geometry.setAttribute( 'uv', new THREE.Float32BufferAttribute( [ 0, 2, 0, 0, 2, 0 ], 2 ) );
 
 	class FullScreenQuad {
+		                          
+
 
 		constructor( material ) {
 
@@ -752,8 +758,6 @@ if(typeof THREE!=='undefined'){
 	THREE.FullScreenQuad = FullScreenQuad;
 	THREE.Pass = Pass;
 
-} )();
-( function () {
 
 	/**
  * Full-screen textured quad shader
@@ -799,8 +803,6 @@ if(typeof THREE!=='undefined'){
 
 	THREE.CopyShader = CopyShader;
 
-} )();
-( function () {
 
 	/**
  * Luminosity
@@ -870,8 +872,6 @@ if(typeof THREE!=='undefined'){
 
 	THREE.LuminosityHighPassShader = LuminosityHighPassShader;
 
-} )();
-( function () {
 
 	/**
  * UnrealBloomPass is inspired by the bloom pass of Unreal Engine. It creates a
@@ -883,7 +883,30 @@ if(typeof THREE!=='undefined'){
  * - https://docs.unrealengine.com/latest/INT/Engine/Rendering/PostProcessEffects/Bloom/
  */
 
-	class UnrealBloomPass extends THREE.Pass {
+	class UnrealBloomPass extends Pass {
+		                                             
+		                                             
+		                      
+		                    
+		                       
+		                        
+		                                
+		                                       
+		                                     
+		                      
+		                                                    
+		                              
+		                                                     
+		                                      
+		                               
+		                             
+		                          
+		                                           
+		                                    
+		                              
+		                                       
+		                               
+
 
 		constructor( resolution, strength, radius, threshold ) {
 
@@ -1236,12 +1259,48 @@ if(typeof THREE!=='undefined'){
 
 	THREE.UnrealBloomPass = UnrealBloomPass;
 
-} )();
+	/* OutlinePass from the same three.js r128 examples (also packaged in three-stdlib), MIT License. Used to outline the chosen part. */
 
-/* OutlinePass from the same three.js r128 examples (also packaged in three-stdlib), MIT License. Used to outline the chosen part. */
-( function () {
+	class OutlinePass extends Pass {
+		                                             
+		                                             
+		                                      
+		                         
+		                          
+		                             
+		                                      
+		                                     
+		                         
+		                                   
+		                              
+		                             
+		                                
+		                            
+		                                        
+		                        
+		                                                    
+		                                                        
+		                                               
+		                                 
+		                                                         
+		                                                                  
+		                                                         
+		                                                         
+		                                   
+		                                                         
+		                                                         
+		                                    
+		                                    
+		                             
+		                          
+		                                           
+		                                    
+		                              
+		                               
+		                                     
+		                                     
+		                                     
 
-	class OutlinePass extends THREE.Pass {
 
 		constructor( resolution, scene, camera, selectedObjects ) {
 

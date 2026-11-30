@@ -1,6 +1,6 @@
 # Brain Explorer tests
 
-Browser tests that open the real app in headless Chromium and check it the way a person would use it.
+Browser tests, written in TypeScript, that open the real app in headless Chromium and check it the way a person would use it.
 They run on GitHub for every pull request and every change to `main`.
 
 ```
@@ -8,7 +8,7 @@ npm install
 npx playwright install chromium   # once
 npm test                          # every suite (the smoke test at four screen sizes)
 npm run test:quick                # the same, with the smoke test at two sizes (what GitHub runs)
-node tests/run.mjs features       # one or more suites by name
+node tests/run.ts features       # one or more suites by name
 ```
 
 | Suite | What it checks |

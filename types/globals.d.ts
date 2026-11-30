@@ -8,6 +8,12 @@ declare global {
     Pass: any; FullScreenQuad: any; UnrealBloomPass: any; OutlinePass: any; CopyShader: any; LuminosityHighPassShader: any;
     CapsuleGeometry?: any;
   };
+  // the same names as types, so code can write `c: THREE.Color` as it would with an import
+  namespace THREE {
+    type Color = THREE_NS.Color; type Vector2 = THREE_NS.Vector2; type Vector3 = THREE_NS.Vector3; type Matrix4 = THREE_NS.Matrix4;
+    type Mesh = THREE_NS.Mesh; type Texture = THREE_NS.Texture; type WebGLRenderer = THREE_NS.WebGLRenderer; type WebGLRenderTarget = THREE_NS.WebGLRenderTarget;
+    type ShaderMaterial = THREE_NS.ShaderMaterial; type MeshBasicMaterial = THREE_NS.MeshBasicMaterial; type MeshDepthMaterial = THREE_NS.MeshDepthMaterial;
+  }
   interface Window {
     Fuse?: any;        // Fuse.js, loaded asynchronously from cdnjs for search
     goatcounter?: any; // GoatCounter, loaded only when visit counting is switched on

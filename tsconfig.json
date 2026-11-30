@@ -10,5 +10,5 @@
     "types": [],
     "skipLibCheck": true
   },
-  "files": ["src/app.ts", "types/globals.d.ts"]
+  "files": ["src/vendor/three-glow.ts", "src/app.ts", "types/globals.d.ts"]
 }

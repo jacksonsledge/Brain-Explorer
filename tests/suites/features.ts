@@ -1,9 +1,10 @@
 // Slice view, pathways and damage, cranial nerves, and the bugs fixed in earlier rounds.
-import { openApp, screenXY } from '../lib.mjs';
+import { openApp, screenXY } from '../lib.ts';
+import type { Browser } from 'playwright';
 export const name = 'features';
 const wait = (p, ms) => p.waitForTimeout(ms);
-export default async function (browser) {
-  const problems = [], P = s => problems.push(s);
+export default async function (browser: Browser): Promise<string[]> {
+  const problems: string[] = [], P = s => problems.push(s);
   const p = await openApp(browser);
   // --- slice view
   await p.click('#bSlice'); await wait(p, 1500);
@@ -14,7 +15,7 @@ export default async function (browser) {
   if (!(await p.evaluate(() => !!window.__t.cutAt.amygdala))) P('slice: choosing the amygdala did not move the cut through it');
   await p.evaluate(() => window.__t.select(null)); await p.click('#bXray'); await wait(p, 400);
   if (await p.evaluate(() => window.__t.cutOn)) P('slice: still on after turning on X-ray');
-  if (!(await p.$eval('#slicer', e => e.hidden))) P('slice: controls still shown after turning it off');
+  if (!(await p.$eval('#slicer', e => (e as HTMLElement).hidden))) P('slice: controls still shown after turning it off');
   if (await p.evaluate(() => window.__t.cutMats().some(m => m.clippingPlanes && m.clippingPlanes.length))) P('slice: parts still clipped after turning it off');
   // X-ray -> Slice -> X-ray keeps a chosen deep part
   await p.evaluate(() => { window.__t.setXray(true); window.__t.select('hippocampus'); window.__t.setCut(true); }); await wait(p, 600);
@@ -22,6 +23,15 @@ export default async function (browser) {
   await p.evaluate(() => window.__t.setXray(true)); await wait(p, 300);
   if ((await p.evaluate(() => window.__t.selected)) !== 'hippocampus') P('slice: switching back to X-ray dropped the chosen deep part');
   await p.evaluate(() => { window.__t.select(null); window.__t.setXray(false); });
+  // --- glow and outline (src/vendor/three-glow.ts). The app quietly turns them off if they fail, so call them directly.
+  const fx = await p.evaluate(() => { const T = window.__t, r: Record<string, unknown> = {}; T.select('cerebellum');
+    try { T.renderOutline(); const rt = T.olPass.renderTargetEdgeBuffer1, px = new Uint8Array(rt.width * rt.height * 4); T.renderer.readRenderTargetPixels(rt, 0, 0, rt.width, rt.height, px);
+      let edge = 0; for (let i = 0; i < px.length; i += 4) if (px[i] + px[i + 1] + px[i + 2] > 30) edge++;
+      r.outline = T.olPass instanceof THREE.OutlinePass && edge > 50 ? true : 'edge pixels: ' + edge; } catch (e) { r.outline = String(e); }
+    try { T.renderGlow(); r.glow = T.glowBloom instanceof THREE.UnrealBloomPass && T.glowBloom.renderTargetsHorizontal.length === 5; } catch (e) { r.glow = String(e); }
+    T.select(null); return r; });
+  if (fx.outline !== true) P('outline: did not draw around the chosen part (' + fx.outline + ')');
+  if (fx.glow !== true) P('glow: did not draw (' + fx.glow + ')');
   // --- pathways and damage
   for (const id of Object.keys(await p.evaluate(() => Object.fromEntries(Object.keys(window.__t.BP).map(k => [k, 1]))))) {
     await p.evaluate(id => window.__t.select(id), id); await wait(p, 900);

@@ -20,4 +20,4 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       # index.html and sw.js are built from src/ and committed; make sure they match the sources
-      - run: node scripts/build.mjs --check
+      - run: node scripts/build.ts --check

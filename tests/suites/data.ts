@@ -1,17 +1,18 @@
 // Data checks: unique ids, every link between parts points somewhere real, every Brain part has a wonder card.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, openApp } from '../lib.mjs';
+import { ROOT, openApp } from '../lib.ts';
+import type { Browser } from 'playwright';
 export const name = 'data';
-export default async function (browser) {
-  const problems = [];
+export default async function (browser: Browser): Promise<string[]> {
+  const problems: string[] = [];
   const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const ids = [...src.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
   const dup = [...new Set(ids.filter((x, i) => ids.indexOf(x) !== i))];
   if (dup.length) problems.push('duplicate HTML ids: ' + dup.join(', '));
   const p = await openApp(browser);
   problems.push(...await p.evaluate(() => {
-    const T = window.__t, R = T.R, o = [];
+    const T = window.__t, R = T.R, o: string[] = [];
     const ids = T.REGIONS.map(r => r.id), dup = [...new Set(ids.filter((x, i) => ids.indexOf(x) !== i))];
     if (dup.length) o.push('duplicate part ids: ' + dup.join(','));
     T.REGIONS.forEach(r => {

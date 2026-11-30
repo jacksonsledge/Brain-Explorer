@@ -1,5 +1,6 @@
 // Every tool in every mode, feature combinations, keyboard, a full quiz, resizing, theme changes, rapid switching and touch gestures.
-import { openApp, devices } from '../lib.mjs';
+import { openApp, devices } from '../lib.ts';
+import type { Browser } from 'playwright';
 export const name = 'stress';
 const MODES = ['brain', 'nerves', 'spine', 'sections', 'diseases', 'senses', 'think', 'hw', 'sleep', 'mind'];
 async function sane(p, where, problems) {
@@ -13,13 +14,13 @@ async function sane(p, where, problems) {
   if (s.ptr) problems.push(where + ': a pointer is stuck after the gesture');
   if (s.wide) problems.push(where + ': page scrolls sideways');
 }
-export default async function (browser) {
-  const problems = [];
+export default async function (browser: Browser): Promise<string[]> {
+  const problems: string[] = [];
   const p = await openApp(browser);
   for (const m of MODES) {
     await p.evaluate(m => { window.__t.setMode(m); const r = window.__t.REGIONS.find(r => (r.kind === 'disease' ? 'diseases' : (r.mode || 'brain')) === m); if (r) window.__t.select(r.id); }, m); await p.waitForTimeout(300);
-    for (const t of await p.$$eval('#tools .tool', bs => bs.filter(b => b.offsetParent).map(b => '#' + b.id))) { await p.click(t).catch(() => {}); await p.waitForTimeout(100); await p.click(t).catch(() => {}); await p.waitForTimeout(100); }
-    for (const v of await p.$$eval('.sv button', bs => bs.filter(b => b.offsetParent).map(b => '#' + b.id))) { await p.click(v).catch(() => {}); await p.waitForTimeout(80); }
+    for (const t of await p.$$eval('#tools .tool', bs => bs.filter(b => (b as HTMLElement).offsetParent).map(b => '#' + b.id))) { await p.click(t).catch(() => {}); await p.waitForTimeout(100); await p.click(t).catch(() => {}); await p.waitForTimeout(100); }
+    for (const v of await p.$$eval('.sv button', bs => bs.filter(b => (b as HTMLElement).offsetParent).map(b => '#' + b.id))) { await p.click(v).catch(() => {}); await p.waitForTimeout(80); }
     for (let i = 0; i < 20; i++) await p.mouse.move(150 + Math.random() * 700, 180 + Math.random() * 500);
     await sane(p, 'tools in ' + m, problems);
   }
@@ -35,9 +36,9 @@ export default async function (browser) {
   await p.evaluate(() => window.__t.closeMe());
   // disease timelines by keyboard
   await p.evaluate(() => { window.__t.setMode('diseases'); window.__t.select(window.__t.REGIONS.find(r => r.kind === 'disease').id); }); await p.waitForTimeout(300);
-  await p.focus('#dSlider'); const s0 = await p.$eval('#dSlider', e => +e.value); await p.keyboard.press('ArrowRight');
+  await p.focus('#dSlider'); const s0 = await p.$eval('#dSlider', e => +(e as HTMLInputElement).value); await p.keyboard.press('ArrowRight');
   // the slider glides to the next stage; wait for it rather than for a fixed time
-  if (!(await p.waitForFunction(s0 => +document.querySelector('#dSlider').value > s0 + 0.5, s0, { timeout: 10000 }).then(() => true, () => false))) problems.push('disease stage slider: the right arrow did not move to the next stage');
+  if (!(await p.waitForFunction(s0 => +document.querySelector<HTMLInputElement>('#dSlider')!.value > s0 + 0.5, s0, { timeout: 10000 }).then(() => true, () => false))) problems.push('disease stage slider: the right arrow did not move to the next stage');
   // resizing, theme, rapid switching
   for (const [w, h] of [[390, 844], [844, 390], [320, 568], [1200, 800]]) { await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(200); }
   await p.emulateMedia({ colorScheme: 'dark' }); await p.waitForTimeout(200); await p.emulateMedia({ colorScheme: 'light' });

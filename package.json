@@ -1,18 +1,23 @@
 {
   "name": "brain-explorer",
   "private": true,
-  "description": "Brain Explorer. The app is written in TypeScript in src/; `npm run build` produces index.html and sw.js, which GitHub Pages serves.",
+  "description": "Brain Explorer. All of the code is TypeScript: the app in src/, the build scripts in scripts/ and the tests in tests/. `npm run build` produces index.html and sw.js, which GitHub Pages serves.",
+  "type": "module",
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "typecheck": "node scripts/typecheck.mjs",
-    "test": "node tests/run.mjs",
-    "test:quick": "node tests/run.mjs --quick",
-    "check": "npm run typecheck && node scripts/build.mjs --check && npm run test:quick"
+    "build": "node scripts/build.ts",
+    "typecheck": "node scripts/typecheck.ts",
+    "test": "node tests/run.ts",
+    "test:quick": "node tests/run.ts --quick",
+    "check": "npm run typecheck && node scripts/build.ts --check && npm run test:quick"
   },
   "devDependencies": {
+    "@types/node": "22.20.7",
     "@types/three": "0.128.0",
     "playwright": "1.63.0",
     "three": "0.128.0",
     "typescript": "6.0.3"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }

@@ -1,11 +1,13 @@
 {
   "name": "brain-explorer",
   "private": true,
-  "description": "Brain Explorer: type checking and browser tests. The site itself is index.html, served as is.",
+  "description": "Brain Explorer. The app is written in TypeScript in src/; `npm run build` produces index.html and sw.js, which GitHub Pages serves.",
   "scripts": {
+    "build": "node scripts/build.mjs",
     "typecheck": "node scripts/typecheck.mjs",
     "test": "node tests/run.mjs",
-    "test:quick": "node tests/run.mjs --quick"
+    "test:quick": "node tests/run.mjs --quick",
+    "check": "npm run typecheck && node scripts/build.mjs --check && npm run test:quick"
   },
   "devDependencies": {
     "@types/three": "0.128.0",

@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Built from src/ by `npm run build`. Edit the files in src/, not this one. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1855,7 +1856,16 @@ var app=$('#app'), canvas=$('#c'), labelsEl=$('#labels'), chipsEl=$('#chips'), t
     panel=$('#panel'), tip=$('#tip'), hint=$('#hint'), intro=$('#intro');
 
 /* ------------------------------------------------------------------ data */
-var REGIONS = [
+/** One part of the nervous system, as listed in "Choose a part". Kinds add their own extra fields. */
+                  
+                                                                       
+                                                                                                                    
+                                                                                                  
+                                               
+                 
+                       
+ 
+var REGIONS           = [
  {id:'prefrontal',kind:'cortex',name:'Prefrontal Cortex',short:'Prefrontal',color:'#4f8df7',
   where:'Front tip of the frontal lobe, right behind the forehead',
   summary:'The brain\u2019s executive center. It helps you set goals, focus your attention, control impulses and weigh choices before you act.',
@@ -3887,7 +3897,7 @@ var SECTION_MEMBERS={sec_cns:['n_brain','n_cord','n_dura','n_arachnoid','n_pia']
 var SECTION_OF={n_brain:'sec_cns',n_cord:'sec_cns',n_dura:'sec_cns',n_arachnoid:'sec_cns',n_pia:'sec_cns',n_enteric:'sec_autonomic',n_spinal:'sec_pns',n_sympathetic:'sec_sympathetic',n_vagus:'sec_parasympathetic'};
 PERIPH.forEach(function(n){ if(!SECTION_OF[n]) SECTION_OF[n]='sec_somatic'; });
 REGIONS.forEach(function(r){ if(r.kind==='cnerve') r.badge=r.type?'Cranial nerve '+r.num+' · '+r.type:'Cranial nerves I to XII'; });
-var R = {}, CORTEX_IDS = ['prefrontal','premotor','motor','sensory','parietal','occipital','temporal','auditory','broca','wernicke'], CIDX = {};
+var R                      = {}, CORTEX_IDS = ['prefrontal','premotor','motor','sensory','parietal','occipital','temporal','auditory','broca','wernicke'], CIDX = {};
 REGIONS.forEach(function(r){ R[r.id]=r; r.meshes=[]; });
 CORTEX_IDS.forEach(function(id,i){ CIDX[id]=i; });
 var ORDER = REGIONS.map(function(r){ return r.id; });
@@ -3990,7 +4000,7 @@ function buildHemisphere(side){
   }
   // smooth away the small zigzags the sphere's grid leaves on steep groove walls; each round first smooths, then
   // pushes back out by a little more, so the brain keeps its size (Taubin smoothing). The grid wraps around in longitude.
-  (function(){ var WS=224, HS=168, cols=WS+1, P=/** @type {Float32Array} */(pos.array), tmp=new Float32Array(P.length);
+  (function(){ var WS=224, HS=168, cols=WS+1, P=(pos.array                ), tmp=new Float32Array(P.length);
     function pass(lam){ tmp.set(P);
       for(var r=1;r<HS;r++) for(var c=0;c<=WS;c++){ var cl=c===0?WS-1:c-1, cr=c===WS?1:c+1, i=r*cols+c, nb=[r*cols+cl,r*cols+cr,(r-1)*cols+c,(r+1)*cols+c];
         for(var d=0;d<3;d++){ var m=(tmp[nb[0]*3+d]+tmp[nb[1]*3+d]+tmp[nb[2]*3+d]+tmp[nb[3]*3+d])/4; P[i*3+d]=tmp[i*3+d]+lam*(m-tmp[i*3+d]); } }
@@ -4009,7 +4019,7 @@ function buildHemisphere(side){
       for(var dr=-RAD;dr<=RAD;dr++){ var rr=r+dr; if(rr<0 || rr>HS) continue; for(var dc=-RAD;dc<=RAD;dc++){ var cc=((c+dc)%WS+WS)%WS; var wgt=1/(1+dr*dr+dc*dc); cnt[regI[rr*cols+cc]]+=wgt; } }
       var b1=0,b2=-1; for(var q=1;q<cnt.length;q++){ if(cnt[q]>cnt[b1]){ b2=b1; b1=q; } else if(b2<0 || cnt[q]>cnt[b2]) b2=q; }
       var i=r*cols+c, w2=b2>=0?cnt[b2]/(cnt[b1]+cnt[b2]):0; w2=0.5*smooth(0.6,1,w2/0.5); /* a narrow blend right at the boundary */ reg1[i]=b1; reg2[i]=b2<0?b1:b2; regW[i]=w2>0.01?w2:0; } })();
-  if(side<0){ var a=g.index.array; for(var k=0;k<a.length;k+=3){ var t=a[k+1]; a[k+1]=a[k+2]; a[k+2]=t; } }
+  if(side<0){ var a=g.index.array               ; for(var k=0;k<a.length;k+=3){ var t=a[k+1]; a[k+1]=a[k+2]; a[k+2]=t; } }
   var IA=g.index.array;
   g.setAttribute('dir',new THREE.BufferAttribute(dirs,3)); g.setAttribute('ao',new THREE.BufferAttribute(aoA,1));
   g.computeVertexNormals();
@@ -4071,10 +4081,10 @@ function addPart(id,geo,mat,deep){
 var stemCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,-0.02,0.02),new THREE.Vector3(0,-0.28,0.0),new THREE.Vector3(0,-0.62,-0.12),new THREE.Vector3(0,-1.02,-0.3)]);
 function stemTaper(t){ return 1+0.35*Math.exp(-Math.pow((t-0.35)/0.18,2))-0.25*t; }
 function stemSeg(id,t0,t1,tub){
-  var sub=new THREE.Curve(); sub.getPoint=function(t,o){ return stemCurve.getPointAt(t0+(t1-t0)*t,o); };
+  var sub     =new THREE.Curve(); sub.getPoint=function(t,o){ return stemCurve.getPointAt(t0+(t1-t0)*t,o); };
   var rad=64; tub=tub*4; var g=new THREE.TubeGeometry(sub,tub,0.12,rad,false), p=g.attributes.position, ao=new Float32Array(p.count);
   for(var i=0;i<=tub;i++){
-    var c=/** @type {any} */(sub.getPointAt(i/tub)), T=t0+(t1-t0)*i/tub, s=stemTaper(T);
+    var c=(sub.getPointAt(i/tub)       ), T=t0+(t1-t0)*i/tub, s=stemTaper(T);
     for(var j=0;j<=rad;j++){
       var idx=i*(rad+1)+j, ox=p.getX(idx)-c.x, oy=p.getY(idx)-c.y, oz=p.getZ(idx)-c.z, ol=Math.hypot(ox,oy,oz)||1;
       var fx=ox/ol, fz=oz/ol, front=Math.max(0,fz), k=1, a=1;
@@ -4109,7 +4119,7 @@ stemSeg('midbrain',0,0.26,12); stemSeg('pons',0.26,0.58,20); stemSeg('medulla',0
 
 // deep structures
 function deepMat(id){ var m=partMaterial(id,0.4); m.transparent=true; m.opacity=0; return m; }
-function addDeep(id,geo,mat,x,y,z,sx,sy,sz){
+function addDeep(id,geo,mat,x,y,z,sx ,sy ,sz ){
   // rounded parts get a gentle, uneven surface instead of a perfect sphere
   if(geo.type==='SphereGeometry' && !geo.userData.organic){ geo.userData.organic=true; var gp=geo.attributes.position, v=new THREE.Vector3(), o=x*7+z*3;
     for(var i=0;i<gp.count;i++){ v.fromBufferAttribute(gp,i); var r=v.length()||1, k=1+0.05*NOISE(v.x/r*2.2+o,v.y/r*2.2,v.z/r*2.2)+0.02*NOISE(v.x/r*6+o,v.y/r*6+5,v.z/r*6); gp.setXYZ(i,v.x*k,v.y*k,v.z*k); }
@@ -4119,7 +4129,7 @@ function addDeep(id,geo,mat,x,y,z,sx,sy,sz){
   m.renderOrder=1; m.visible=false; return m;
 }
 // a curved structure with rounded ends; prof(t) sets how thick it is along its length (t from 0 to 1)
-function addDeepTube(id,mat,pts,rad,seg,sx,prof){
+function addDeepTube(id,mat,pts,rad,seg,sx ,prof ){
   var c=new THREE.CatmullRomCurve3(pts.map(function(a){ return new THREE.Vector3(a[0],a[1],a[2]); })), RS=20, g=new THREE.TubeGeometry(c,seg*2,rad,RS,false);
   var p=g.attributes.position, L=c.getLength(), q=new THREE.Vector3(), e=Math.min(0.45,1.1*rad/L), T=seg*2;
   for(var i=0;i<=T;i++){ var t=i/T; c.getPointAt(t,q);
@@ -4182,7 +4192,7 @@ function surfacePoint(d,side,lift){
 }
 function SP(list,side){ return list.map(function(d){ return surfacePoint(d,side,0.02); }); }
 function VV(list,s){ return list.map(function(a){ return new THREE.Vector3(s*a[0],a[1],a[2]); }); }
-function vessel(id,pts,r0,r1,vein,closed){
+function vessel(id,pts,r0,r1,vein ,closed ){
   var curve=new THREE.CatmullRomCurve3(pts,!!closed,'centripetal');
   var L=curve.getLength(), tub=Math.max(16,Math.round(L*70)), rad=8;
   var g=new THREE.TubeGeometry(curve,tub,r0,rad,!!closed);
@@ -4236,8 +4246,8 @@ function heartbeat(t){ var p=(t*1.15)%1; return Math.max(Math.exp(-Math.pow((p-0
 /* ---- nervous system mode */
 var nerveGroup=new THREE.Group(); nerveGroup.visible=false; scene.add(nerveGroup);
 var nerveTubes=[], signalsOn=flowOn, NGLOW=new THREE.Color('#fff4c2');
-function addN(id,m,parent){ m.userData={region:id,deep:false,nerve:true}; R[id].meshes.push(m); (parent||nerveGroup).add(m); return m; }
-function nmat(id,tex){ return new THREE.MeshStandardMaterial({color:R[id].color,roughness:0.4,metalness:0,emissive:0x000000,emissiveMap:tex||null}); }
+function addN(id,m,parent ){ m.userData={region:id,deep:false,nerve:true}; R[id].meshes.push(m); (parent||nerveGroup).add(m); return m; }
+function nmat(id,tex ){ return new THREE.MeshStandardMaterial({color:R[id].color,roughness:0.4,metalness:0,emissive:0x000000,emissiveMap:tex||null}); }
 function nerve(id,pts,r0,r1){
   var curve=new THREE.CatmullRomCurve3(pts.map(function(a){ return new THREE.Vector3(a[0],a[1],a[2]); }),false,'centripetal');
   var L=curve.getLength(), tub=Math.max(10,Math.round(L*90)), rad=7;
@@ -4454,11 +4464,11 @@ function menMat(layer,opts,brainOp,diseaseOp){
   var mPia=menMat('pia',{color:'#ffffff',map:webTex('rgba(250,190,198,0.42)','rgba(214,40,57,0.9)',90,true,10,8)},1,0.5);
   var mMMA=menMat('dura',{color:'#d64545',roughness:0.4},1,0.6);
   var RO={pia:3,arachnoid:4,dura:5};
-  function addMen(id,g,mat,keep){ var m=addPart(id,g,mat,false); m.renderOrder=RO[id]; m.visible=false; if(keep) m.userData.keep=true; menMeshes.push(m); return m; }
+  function addMen(id,g,mat,keep ){ var m=addPart(id,g,mat,false); m.renderOrder=RO[id]; m.visible=false; if(keep) m.userData.keep=true; menMeshes.push(m); return m; }
   function hemiShell(side,lift,clampX){
     var g=new THREE.SphereGeometry(1,128,96), pos=g.attributes.position;
     for(var i=0;i<pos.count;i++){ var p=surfacePoint([pos.getX(i),pos.getY(i),pos.getZ(i)],1,lift); pos.setXYZ(i,side*Math.max(p.x,clampX),p.y,p.z); }
-    if(side<0){ var a=g.index.array; for(var k=0;k<a.length;k+=3){ var t=a[k+1]; a[k+1]=a[k+2]; a[k+2]=t; } }
+    if(side<0){ var a=g.index.array               ; for(var k=0;k<a.length;k+=3){ var t=a[k+1]; a[k+1]=a[k+2]; a[k+2]=t; } }
     g.computeVertexNormals(); return g;
   }
   function stemShell(rf){
@@ -4600,15 +4610,15 @@ var spineGroup=new THREE.Group(), crossGroup=new THREE.Group(), wholeGroup=new T
 spineGroup.visible=false; spineGroup.add(crossGroup); spineGroup.add(wholeGroup); scene.add(spineGroup);
 var lvlEls=[], tractsOn=false, sView='cross', showAllPaths=false, pathTubes=[], crossPick=[], wholePick=[];
 var CROSS_C=new THREE.Vector3(0.35,-0.08,0.05), WHOLE_C=new THREE.Vector3(0,0.82,-0.1), DEF_X={az:55*Math.PI/180,el:28*Math.PI/180}, DEF_W={az:15*Math.PI/180,el:4*Math.PI/180};
-function addS(id,m,parent,ro){ m.userData={region:id,deep:false,sv:R[id].sv}; R[id].meshes.push(m); parent.add(m); if(ro) m.renderOrder=ro; (R[id].sv==='whole'?wholePick:crossPick).push(m); return m; }
-function sMat(id,extra){ return new THREE.MeshStandardMaterial(Object.assign({color:R[id].color,roughness:0.55,metalness:0},extra||{})); }
+function addS(id,m,parent,ro ){ m.userData={region:id,deep:false,sv:R[id].sv}; R[id].meshes.push(m); parent.add(m); if(ro) m.renderOrder=ro; (R[id].sv==='whole'?wholePick:crossPick).push(m); return m; }
+function sMat(id,extra ){ return new THREE.MeshStandardMaterial(Object.assign({color:R[id].color,roughness:0.55,metalness:0},extra||{})); }
 function buildCross(){
   var RX=0.5, RY=0.42;
   function ell(a){ return [RX*Math.cos(a),RY*Math.sin(a)]; }
   function arc(a0,a1,n){ var o=[]; for(var i=1;i<n;i++){ o.push(ell(a0+(a1-a0)*i/n)); } return o; }
   function mir(p){ return p.map(function(q){ return [-q[0],q[1]]; }); }
-  function shapeOf(pts,holes){ var sh=new THREE.Shape(); sh.moveTo(pts[0][0],pts[0][1]); for(var i=1;i<pts.length;i++) sh.lineTo(pts[i][0],pts[i][1]); sh.closePath(); (holes||[]).forEach(function(h){ sh.holes.push(h); }); return sh; }
-  function ex(id,sh,y0,y1,mat,ro){
+  function shapeOf(pts,holes ){ var sh=new THREE.Shape(); sh.moveTo(pts[0][0],pts[0][1]); for(var i=1;i<pts.length;i++) sh.lineTo(pts[i][0],pts[i][1]); sh.closePath(); (holes||[]).forEach(function(h){ sh.holes.push(h); }); return sh; }
+  function ex(id,sh,y0,y1,mat,ro ){
     var g=new THREE.ExtrudeGeometry(sh,{depth:y1-y0,bevelEnabled:false,steps:1,curveSegments:40});
     var m=new THREE.Mesh(g,mat); m.rotation.x=-Math.PI/2; m.position.y=y0; return addS(id,m,crossGroup,ro);
   }
@@ -4622,11 +4632,11 @@ function buildCross(){
   var LC=[T,[0.235,0.33],[0.215,0.2],[0.2,0.08],[0.25,0.04],[0.31,0.03],[0.335,-0.01],[0.31,-0.05],[0.25,-0.07],[0.33,-0.17],[0.32,-0.27],V].concat(arc(aV,aT,24));
   var VC=[V,[0.32,-0.27],[0.24,-0.31],[0.14,-0.29],[0.07,-0.2],[0.04,-0.07],[0,-0.07],[0,-0.18],[0.012,-0.19],ell(aB)].concat(arc(aB,aV,10));
   var Y0=-0.5, Y1=0.5, YG=0.515;
-  [['sc_dhorn',DH],['sc_lhorn',LH],['sc_vhorn',VH]].forEach(function(e){ var mat=sMat(e[0]); ex(e[0],shapeOf(e[1]),Y0,YG,mat); ex(e[0],shapeOf(mir(e[1])),Y0,YG,mat); });
+  [['sc_dhorn',DH],['sc_lhorn',LH],['sc_vhorn',VH]].forEach(function(e     ){ var mat=sMat(e[0]); ex(e[0],shapeOf(e[1]),Y0,YG,mat); ex(e[0],shapeOf(mir(e[1])),Y0,YG,mat); });
   var hole=new THREE.Path(); hole.absarc(0,0,0.03,0,Math.PI*2,true);
   ex('sc_izone',shapeOf(IZ,[hole]),Y0,YG,sMat('sc_izone'));
   var canal=addS('sc_canal',new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,1.03,20),sMat('sc_canal',{emissive:'#0a3a55'})),crossGroup); canal.position.y=0.015;
-  [['sc_dcol',DC],['sc_lcol',LC],['sc_vcol',VC]].forEach(function(e){ var mat=sMat(e[0]); ex(e[0],shapeOf(e[1]),Y0,Y1,mat); ex(e[0],shapeOf(mir(e[1])),Y0,Y1,mat); });
+  [['sc_dcol',DC],['sc_lcol',LC],['sc_vcol',VC]].forEach(function(e     ){ var mat=sMat(e[0]); ex(e[0],shapeOf(e[1]),Y0,Y1,mat); ex(e[0],shapeOf(mir(e[1])),Y0,Y1,mat); });
   // meninges, staggered so every layer shows
   function ring(rx,ry,t){ var sh=new THREE.Shape(); sh.absellipse(0,0,rx,ry,0,Math.PI*2,false,0); var h=new THREE.Path(); h.absellipse(0,0,rx-t,ry-t,0,Math.PI*2,true,0); sh.holes.push(h); return sh; }
   ex('sc_pia',ring(0.512,0.432,0.008),Y0,Y1,menMat('pia',{color:'#f4a6ad',side:THREE.DoubleSide},0.55,0.55),3);
@@ -4636,7 +4646,7 @@ function buildCross(){
   var dm=menMat('pia',{color:'#f4a6ad',side:THREE.DoubleSide},0.6,0.6), tooth=[[0.51,-0.5],[0.69,-0.38],[0.51,-0.24],[0.69,-0.12],[0.51,0],[0.66,0.06],[0.51,0.08]];
   [1,-1].forEach(function(s){ var g=new THREE.ExtrudeGeometry(shapeOf(tooth.map(function(q){ return [s*q[0],q[1]]; })),{depth:0.01,bevelEnabled:false}); var m=new THREE.Mesh(g,dm); m.position.z=-0.005; addS('sc_pia',m,crossGroup,3); });
   // roots, ganglion, spinal nerve, rami, sympathetic ganglion
-  function tube(id,pts,r,mat,ro){ var c=new THREE.CatmullRomCurve3(pts.map(function(a){ return new THREE.Vector3(a[0],a[1],a[2]); }),false,'centripetal');
+  function tube(id,pts,r,mat,ro ){ var c=new THREE.CatmullRomCurve3(pts.map(function(a){ return new THREE.Vector3(a[0],a[1],a[2]); }),false,'centripetal');
     return addS(id,new THREE.Mesh(new THREE.TubeGeometry(c,Math.max(12,Math.round(c.getLength()*50)),r,10,false),mat),crossGroup,ro); }
   var mDR=sMat('sc_droot'), mVR=sMat('sc_vroot'), mN=sMat('sc_nerve'), mS=sMat('sc_symp'), mW=new THREE.MeshStandardMaterial({color:'#f5f5f5',roughness:0.5}), mG=new THREE.MeshStandardMaterial({color:'#9e9e9e',roughness:0.6});
   [1,-1].forEach(function(s){
@@ -4658,7 +4668,7 @@ function buildCross(){
   });
   // vertebra
   var bone=new THREE.MeshStandardMaterial({color:'#efe7d6',transparent:true,opacity:0.42,roughness:0.75,depthWrite:false});
-  function bm(g,x,y,z,rx){ var m=addS('sc_vertebra',new THREE.Mesh(g,bone),crossGroup,2); m.position.set(x,y,z); if(rx) m.rotation.x=rx; return m; }
+  function bm(g,x,y,z,rx ){ var m=addS('sc_vertebra',new THREE.Mesh(g,bone),crossGroup,2); m.position.set(x,y,z); if(rx) m.rotation.x=rx; return m; }
   bm(new THREE.CylinderGeometry(0.55,0.55,0.42,32),0,-0.75,1.15);
   [1,-1].forEach(function(s){ bm(new THREE.BoxGeometry(0.16,0.3,0.6),s*0.66,-0.72,0.45); bm(new THREE.BoxGeometry(0.45,0.14,0.16),s*0.98,-0.72,-0.15); });
   var arch=bm(new THREE.TorusGeometry(0.72,0.1,12,32,Math.PI),0,-0.72,0); arch.rotation.x=-Math.PI/2;
@@ -4687,7 +4697,7 @@ function buildCross(){
   /* ---- detail: tract map, gray matter nuclei, neurons, blood supply, disc, dural sleeves */
   function inPoly(x,y,P){ var c=false; for(var i=0,j=P.length-1;i<P.length;j=i++){ if(((P[i][1]>y)!==(P[j][1]>y)) && (x<(P[j][0]-P[i][0])*(y-P[i][1])/(P[j][1]-P[i][1])+P[i][0])) c=!c; } return c; }
   function band(a0,a1,f,n){ var o=[],i; for(i=0;i<=n;i++) o.push(ell(a0+(a1-a0)*i/n)); for(i=n;i>=0;i--){ var q=ell(a0+(a1-a0)*i/n); o.push([q[0]*f,q[1]*f]); } return o; }
-  function plate(id,pts,y0,y1,both){ var mat=sMat(id,{emissive:R[id].color,emissiveIntensity:0.15}); var a=ex(id,shapeOf(pts),y0,y1,mat,8); if(both!==false) ex(id,shapeOf(mir(pts)),y0,y1,mat,8); }
+  function plate(id,pts,y0,y1,both ){ var mat=sMat(id,{emissive:R[id].color,emissiveIntensity:0.15}); var a=ex(id,shapeOf(pts),y0,y1,mat,8); if(both!==false) ex(id,shapeOf(mir(pts)),y0,y1,mat,8); }
   var d2r=Math.PI/180, TY0=0.501, TY1=0.508;
   plate('sc_t_grac',[[0.004,0.09],[0.035,0.09],[0.072,0.408],[0.004,0.418]],TY0,TY1);
   plate('sc_t_cun',[[0.035,0.09],[0.06,0.09],[0.1,0.2],[0.15,0.31],[0.185,0.365],[0.072,0.408]],TY0,TY1);
@@ -4702,7 +4712,7 @@ function buildCross(){
   var ckm=sMat('sc_clarke',{emissive:R.sc_clarke.color,emissiveIntensity:0.2});
   ex('sc_clarke',ck,0.516,0.522,ckm,8); var ck2=new THREE.Shape(); ck2.absellipse(-0.085,0.11,0.026,0.02,0,Math.PI*2,false,0); ex('sc_clarke',ck2,0.516,0.522,ckm,8);
   // neuron cell bodies on the cut face
-  function dots(id,P,n,r,col,seed){
+  function dots(id,P,n,r,col,seed ){
     var mat=new THREE.MeshStandardMaterial({color:col,roughness:0.5}), parts=[], xs=P.map(function(q){return q[0];}), ys=P.map(function(q){return q[1];}), k=0, guard=0;
     var x0=Math.min.apply(null,xs), x1=Math.max.apply(null,xs), y0=Math.min.apply(null,ys), y1=Math.max.apply(null,ys);
     while(k<n && guard++<4000){ var x=x0+Math.random()*(x1-x0), y=y0+Math.random()*(y1-y0); if(!inPoly(x,y,P)) continue;
@@ -4751,7 +4761,7 @@ function buildWhole(){
   function zOf(y){ return y>=0.6?WC.getPointAt(tOfY(y)).z:-0.12-0.02*(0.6-y)/0.6; }
   function rAt(y){ var r=0.021+0.009*Math.exp(-Math.pow((y-1.45)/0.08,2))+0.007*Math.exp(-Math.pow((y-0.76)/0.05,2)); if(y<0.66) r*=Math.max(0.15,(y-0.6)/0.06); return r; }
   function seg(id,y0,y1){
-    var t0=tOfY(y1), t1=tOfY(y0), sub=new THREE.Curve(); sub.getPoint=function(t,o){ return WC.getPointAt(t0+(t1-t0)*t,o); };
+    var t0=tOfY(y1), t1=tOfY(y0), sub     =new THREE.Curve(); sub.getPoint=function(t,o){ return WC.getPointAt(t0+(t1-t0)*t,o); };
     var tub=Math.max(10,Math.round((y1-y0)*120)), rad=16, g=new THREE.TubeGeometry(sub,tub,1,rad,false), p=g.attributes.position;
     for(var i=0;i<=tub;i++){ var c=sub.getPointAt(i/tub), r=rAt(c.y); for(var j=0;j<=rad;j++){ var k=i*(rad+1)+j; p.setXYZ(k,c.x+(p.getX(k)-c.x)*r,c.y+(p.getY(k)-c.y)*r,c.z+(p.getZ(k)-c.z)*r); } }
     g.computeVertexNormals(); return addS(id,new THREE.Mesh(g,sMat(id)),wholeGroup);
@@ -4804,7 +4814,7 @@ function buildWhole(){
   var tipm=addS('sc_lp',new THREE.Mesh(new THREE.SphereGeometry(0.012,12,8),new THREE.MeshStandardMaterial({color:'#4fc3f7',emissive:'#0d47a1'})),wholeGroup,4); tipm.position.set(0,yLP,zLP+0.005);
   // plexuses grow from the root exits
   function rootEnd(i,s){ var ye=exit[i]; return [s*0.1,ye-0.012,zOf(ye)+0.025]; }
-  var PL=[['sc_pl_cerv',[0,1,2,3],[0.2,1.53,-0.02],null],['sc_pl_brach',[4,5,6,7,8],[0.27,1.36,-0.04],[0.4,1.3,0.0]],
+  var PL       =[['sc_pl_cerv',[0,1,2,3],[0.2,1.53,-0.02],null],['sc_pl_brach',[4,5,6,7,8],[0.27,1.36,-0.04],[0.4,1.3,0.0]],
           ['sc_pl_lumb',[20,21,22,23],[0.2,0.38,-0.06],[0.24,0.15,0.02]],['sc_pl_sacr',[23,24,25,26,27,28],[0.16,0.1,-0.1],[0.2,-0.06,-0.08]]];
   PL.forEach(function(pl){
     var mat=sMat(pl[0]);
@@ -4830,7 +4840,7 @@ function buildWhole(){
   var adk=new THREE.CatmullRomCurve3([[0.16,yA-0.03,zOf(yA)+0.08],[0.08,yA,zOf(yA)+0.06],[0.025,yA+0.07,zOf(yA+0.07)+0.04],[0,yA+0.09,zOf(yA+0.09)+rAt(yA)+0.006],[0,yA+0.03,zOf(yA+0.03)+rAt(yA)+0.006]].map(function(a){ return new THREE.Vector3(a[0],a[1],a[2]); }),false,'centripetal');
   addS('sc_wart',new THREE.Mesh(new THREE.TubeGeometry(adk,30,0.006,6,false),am),wholeGroup);
   // vertebral level labels
-  [['C1',VY[0]],['C7',VY[6]],['T1',VY[7]],['T6',VY[12]],['T12',VY[18]],['L1',VY[19]],['L3',VY[21]],['L5',VY[23]],['Sacrum',0.18],['Coccyx',0.02]].forEach(function(a){
+  [['C1',VY[0]],['C7',VY[6]],['T1',VY[7]],['T6',VY[12]],['T12',VY[18]],['L1',VY[19]],['L3',VY[21]],['L5',VY[23]],['Sacrum',0.18],['Coccyx',0.02]].forEach(function(a     ){
     var el=document.createElement('div'); el.className='label lvl'; el.textContent=a[0]; labelsEl.appendChild(el);
     lvlEls.push({el:el,p:new THREE.Vector3(-0.11,a[1],zOf(a[1])+0.06)});
   });
@@ -4874,7 +4884,7 @@ REGIONS.forEach(function(r){
 });
 
 /* ---- label anchors from the real cortex surface */
-var anchors={};
+var anchors                     ={};
 function surfAnchors(mesh,sign,ids){
   var pos=mesh.geometry.attributes.position, nor=mesh.geometry.attributes.normal, fr=mesh.userData.faceReg, nF=fr.length;
   var cents=new Float32Array(nF*6), acc={};
@@ -4900,7 +4910,7 @@ function surfAnchors(mesh,sign,ids){
 }
 surfAnchors(leftHemi,1,['prefrontal','premotor','motor','sensory','parietal','occipital','temporal','auditory','broca','wernicke']);
 anchors.cerebellum={p:new THREE.Vector3(0.5,-0.43,-0.9),n:new THREE.Vector3(0.82,-0.17,-0.56)};
-[['midbrain',0.13],['pons',0.42],['medulla',0.8]].forEach(function(a){
+[['midbrain',0.13],['pons',0.42],['medulla',0.8]].forEach(function(a     ){
   var c=stemCurve.getPointAt(a[1]); c.x+=0.12*stemTaper(a[1])+0.02;
   anchors[a[0]]={p:c,n:new THREE.Vector3(1,0,0)};
 });
@@ -4927,17 +4937,17 @@ anchors.veins={p:new THREE.Vector3(0,0.77,-0.25),n:new THREE.Vector3(0,1,0)};
 [['n_brain',0,1.93,0],['n_cord',0,1.1,-0.14],['n_cauda',0.03,0.15,-0.13],['n_cranial',0.1,1.7,0.12],['n_vagus',0.07,1.38,0.03],
  ['n_phrenic',0.13,1.0,0.08],['n_sympathetic',0.045,0.6,-0.07],['n_intercostal',0.32,0.95,0.06],['n_brachial',0.25,1.3,-0.01],
  ['n_median',0.6,0.32,0.05],['n_ulnar',0.52,0.66,-0.05],['n_radial',0.55,0.84,-0.045],['n_femoral',0.17,-0.45,0.07],
- ['n_sciatic',0.19,-0.6,-0.065],['n_dura',0.046,0.22,-0.12],['n_spinal',0.085,0.9,-0.12],['n_enteric',-0.12,0.3,0.12],['n_axillary',0.47,1.18,-0.05],['n_musculo',0.5,0.92,0.05],['n_lumbar',0.11,0.36,-0.07],['n_sacral',0.09,0.13,-0.13],['n_obturator',0.13,-0.3,0.03],['n_arachnoid',0.039,0.75,-0.12],['n_pia',0.03,1.05,-0.14],['n_tibial',0.205,-1.4,-0.045],['n_fibular',0.235,-1.45,0.045]].forEach(function(a){
+ ['n_sciatic',0.19,-0.6,-0.065],['n_dura',0.046,0.22,-0.12],['n_spinal',0.085,0.9,-0.12],['n_enteric',-0.12,0.3,0.12],['n_axillary',0.47,1.18,-0.05],['n_musculo',0.5,0.92,0.05],['n_lumbar',0.11,0.36,-0.07],['n_sacral',0.09,0.13,-0.13],['n_obturator',0.13,-0.3,0.03],['n_arachnoid',0.039,0.75,-0.12],['n_pia',0.03,1.05,-0.14],['n_tibial',0.205,-1.4,-0.045],['n_fibular',0.235,-1.45,0.045]].forEach(function(a     ){
   anchors[a[0]]={p:new THREE.Vector3(a[1],a[2],a[3]),n:null};
 });
 [['sec_cns',0,1.15,-0.14],['sec_pns',0.62,0.33,0],['sec_sensory',0.67,-0.2,0.09],['sec_motor',0.2,-0.86,-0.05],['sec_somatic',0.17,-0.45,0.07],
- ['sec_autonomic',-0.045,1.0,-0.06],['sec_sympathetic',0.045,0.6,-0.07],['sec_parasympathetic',0.07,1.38,0.03]].forEach(function(a){ anchors[a[0]]={p:new THREE.Vector3(a[1],a[2],a[3]),n:null}; });
+ ['sec_autonomic',-0.045,1.0,-0.06],['sec_sympathetic',0.045,0.6,-0.07],['sec_parasympathetic',0.07,1.38,0.03]].forEach(function(a     ){ anchors[a[0]]={p:new THREE.Vector3(a[1],a[2],a[3]),n:null}; });
 var PRIORITY_S=['sec_cns','sec_pns','sec_sensory','sec_motor','sec_somatic','sec_autonomic','sec_sympathetic','sec_parasympathetic'];
 [['sc_dhorn',0.17,0.53,-0.3],['sc_vhorn',0.27,0.53,0.22],['sc_lhorn',0.34,0.53,0.0],['sc_izone',-0.15,0.53,0.0],['sc_canal',0,0.56,0],
  ['sc_dcol',0.06,0.51,-0.33],['sc_lcol',0.43,0.51,-0.12],['sc_vcol',0.12,0.51,0.34],['sc_droot',0.62,-0.09,-0.41],['sc_drg',0.81,-0.04,-0.35],
  ['sc_vroot',0.66,-0.12,0.26],['sc_nerve',1.4,-0.27,0.03],['sc_symp',1.15,-0.5,0.62],['sc_pia',-0.51,0.42,0.05],['sc_csf',-0.55,0.28,-0.1],
  ['sc_arachnoid',-0.6,0.26,0.12],['sc_dura',-0.7,0.05,0.1],['sc_vertebra',0,-0.84,-1.1],['sc_cervical',0.06,1.5,-0.07],['sc_thoracic',0.04,1.1,-0.14],
- ['sc_lumbar',0.05,0.77,-0.13],['sc_t_grac',0.03,0.52,-0.3],['sc_t_cun',0.11,0.52,-0.3],['sc_t_lcst',0.29,0.52,-0.13],['sc_t_acst',0.04,0.52,0.3],['sc_t_dsct',0.42,0.52,-0.17],['sc_t_vsct',0.46,0.52,0.1],['sc_t_stt',0.37,0.52,0.15],['sc_t_vrst',0.16,0.52,0.36],['sc_sg',0.17,0.535,-0.28],['sc_clarke',0.085,0.535,-0.11],['sc_blood',0,0.15,0.47],['sc_disc',0,-0.47,1.7],['sc_sac',0.06,0.3,-0.13],['sc_lp',0,0.5,-0.42],['sc_wart',-0.09,0.98,-0.1],['sc_pl_cerv',0.2,1.53,-0.02],['sc_pl_brach',0.3,1.34,-0.03],['sc_pl_lumb',0.21,0.36,-0.05],['sc_pl_sacr',0.17,0.09,-0.1],['sc_sacral',0.05,0.68,-0.125],['sc_conus',0.03,0.42,-0.125],['sc_cauda',0.08,0.3,-0.12]].forEach(function(a){ anchors[a[0]]={p:new THREE.Vector3(a[1],a[2],a[3]),n:null}; });
+ ['sc_lumbar',0.05,0.77,-0.13],['sc_t_grac',0.03,0.52,-0.3],['sc_t_cun',0.11,0.52,-0.3],['sc_t_lcst',0.29,0.52,-0.13],['sc_t_acst',0.04,0.52,0.3],['sc_t_dsct',0.42,0.52,-0.17],['sc_t_vsct',0.46,0.52,0.1],['sc_t_stt',0.37,0.52,0.15],['sc_t_vrst',0.16,0.52,0.36],['sc_sg',0.17,0.535,-0.28],['sc_clarke',0.085,0.535,-0.11],['sc_blood',0,0.15,0.47],['sc_disc',0,-0.47,1.7],['sc_sac',0.06,0.3,-0.13],['sc_lp',0,0.5,-0.42],['sc_wart',-0.09,0.98,-0.1],['sc_pl_cerv',0.2,1.53,-0.02],['sc_pl_brach',0.3,1.34,-0.03],['sc_pl_lumb',0.21,0.36,-0.05],['sc_pl_sacr',0.17,0.09,-0.1],['sc_sacral',0.05,0.68,-0.125],['sc_conus',0.03,0.42,-0.125],['sc_cauda',0.08,0.3,-0.12]].forEach(function(a     ){ anchors[a[0]]={p:new THREE.Vector3(a[1],a[2],a[3]),n:null}; });
 var PRIORITY_SP=['sc_t_lcst','sc_t_stt','sc_t_grac','sc_t_cun','sc_t_dsct','sc_t_vsct','sc_t_acst','sc_t_vrst','sc_dcol','sc_lcol','sc_vcol','sc_dhorn','sc_vhorn','sc_lhorn','sc_canal','sc_droot','sc_drg','sc_vroot','sc_nerve','sc_symp','sc_dura','sc_arachnoid','sc_pia','sc_csf','sc_izone','sc_vertebra','sc_cervical','sc_thoracic','sc_lumbar','sc_sacral','sc_conus','sc_cauda','sc_sg','sc_clarke','sc_blood','sc_disc','sc_sac','sc_lp','sc_wart','sc_pl_cerv','sc_pl_brach','sc_pl_lumb','sc_pl_sacr'];
 var PRIORITY_N=['n_brain','n_cord','n_spinal','n_enteric','n_dura','n_arachnoid','n_pia','n_sciatic','n_brachial','n_vagus','n_median','n_ulnar','n_radial','n_femoral','n_tibial','n_fibular','n_intercostal','n_phrenic','n_cranial','n_sympathetic','n_cauda','n_axillary','n_musculo','n_lumbar','n_sacral','n_obturator'];
 var LABEL_OFFSET={};
@@ -4947,7 +4957,7 @@ var LABEL_OFFSET={};
 // Points are placed on the model itself: S() is a spot in the brainstem at height y, offset from its centre line
 // (dx: + is the left side, dz: + is the front); ON() is the centre of a curved part where it crosses depth z.
 function S(y,dx,dz){ var lo=0,hi=1,q=new THREE.Vector3(); for(var k=0;k<30;k++){ var m=(lo+hi)/2; stemCurve.getPoint(m,q); if(q.y>y) lo=m; else hi=m; } stemCurve.getPoint((lo+hi)/2,q); return [q.x+dx,y,q.z+dz]; }
-function ON(id,z,dy){ var sx=0,sy=0,sz=0,n=0,v=new THREE.Vector3(); brain.updateMatrixWorld(true);
+function ON(id,z,dy ){ var sx=0,sy=0,sz=0,n=0,v=new THREE.Vector3(); brain.updateMatrixWorld(true);
   R[id].meshes.forEach(function(m){ var pa=m.geometry.attributes.position; for(var k=0;k<pa.count;k++){ v.fromBufferAttribute(pa,k).applyMatrix4(m.matrixWorld); if(v.x>0 && Math.abs(v.z-z)<0.03){ sx+=v.x; sy+=v.y; sz+=v.z; n++; } } });
   return n?[sx/n,sy/n+(dy||0),sz/n]:[0.06,0.45,z]; }
 var BP_ROUTES={
@@ -5007,7 +5017,7 @@ Object.keys(BP_ROUTES).forEach(function(id){
    Short stumps always show where each nerve leaves the brain. Choosing a nerve draws its whole course to what it
    serves: eyes with their six muscles, the inner ear, the tongue, the neck muscles, the nose and the face. */
 var cnGroup=new THREE.Group(); cnGroup.visible=false; brain.add(cnGroup);
-var cnMeshes=[], cnOrgans={}, cnEyeMus={}, cnShown=null, CN_IDS=['cn_olf','cn_opt','cn_ocul','cn_troch','cn_trig','cn_abd','cn_fac','cn_vest','cn_glos','cn_vag','cn_acc','cn_hypo'];
+var cnMeshes=[], cnOrgans                     ={}, cnEyeMus={}, cnShown=null, CN_IDS=['cn_olf','cn_opt','cn_ocul','cn_troch','cn_trig','cn_abd','cn_fac','cn_vest','cn_glos','cn_vag','cn_acc','cn_hypo'];
 // fine lengthwise fibres, so the nerves read as bundles rather than plain tubes
 var CN_TEX=(function(){ var c=document.createElement('canvas'); c.width=32; c.height=32; var g=c.getContext('2d'); g.fillStyle='#ffffff'; g.fillRect(0,0,32,32);
   for(var i=0;i<32;i++){ g.fillStyle='rgba(60,40,10,'+(0.05+0.12*((i*37)%7)/7)+')'; g.fillRect(0,i,32,1); }
@@ -5016,7 +5026,7 @@ var CN_CREAM=new THREE.Color('#f3e6b5');
 function cnMat(id){ var c=new THREE.Color(R[id].color).lerp(CN_CREAM,0.35), t=CN_TEX.clone(); t.needsUpdate=true;
   var m=new THREE.MeshStandardMaterial({color:c,map:t,roughness:0.55,metalness:0,emissive:new THREE.Color(R[id].color),emissiveIntensity:0}); m.userData.base=c.clone(); return m; }
 // a smooth nerve that narrows along its length (r0 at the start, r1 at the end)
-function cnTube(pts,r0,r1,mat,seg){
+function cnTube(pts,r0,r1,mat,seg ){
   var c=new THREE.CatmullRomCurve3(pts.map(function(a){ return new THREE.Vector3(a[0],a[1],a[2]); }),false,'centripetal'), L=c.getLength(), tub=seg||Math.max(24,Math.round(L*90)), rad=10;
   var g=new THREE.TubeGeometry(c,tub,1,rad,false), p=g.attributes.position, q=new THREE.Vector3(), v=new THREE.Vector3();
   for(var i=0;i<=tub;i++){ c.getPointAt(i/tub,q); var r=r0+(r1-r0)*(i/tub); for(var j=0;j<=rad;j++){ var k=i*(rad+1)+j; v.fromBufferAttribute(p,k).sub(q).multiplyScalar(r); p.setXYZ(k,q.x+v.x,q.y+v.y,q.z+v.z); } }
@@ -5109,12 +5119,12 @@ var CN_ROOTS={cn_glos:{at:[0.13,-0.73,-0.2],ys:[-0.7,-0.72,-0.74],x:0.085,z:-0.2
   var tongue=new THREE.Mesh(new THREE.SphereGeometry(1,40,24),new THREE.MeshStandardMaterial({color:'#e58a8a',roughness:0.6})); tongue.scale.set(0.17,0.075,0.3); tongue.position.set(0,-1.02,0.74); cnGroup.add(tongue); cnOrgans.tongue=[tongue];
   // ---- the nose: the thin cribriform plate the smell fibres pass through, and the smell lining below it
   var plate=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.008,0.24),new THREE.MeshStandardMaterial({color:'#efe6d2',transparent:true,opacity:0.55,roughness:0.5})); plate.position.set(0,-0.14,0.8); cnGroup.add(plate);
-  var nose=/** @type {any[]} */([plate]);
+  var nose=([plate]         );
   [1,-1].forEach(function(s){ var lin=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),new THREE.MeshStandardMaterial({color:'#e7a3a0',roughness:0.6})); lin.scale.set(0.012,0.04,0.12); lin.position.set(0.035*s,-0.26,0.8); cnGroup.add(lin); nose.push(lin);
     for(var k=0;k<7;k++){ var z=0.71+k*0.03, f=cnTube([[0.065*s,-0.1,z],[0.05*s,-0.17,z+0.005],[0.04*s,-0.24,z]],0.0035,0.0025,cnMat('cn_olf'),12); cnAdd('cn_olf',f,true); } });
   cnOrgans.nose=nose;
   // name positions: on the left-side course, just out from the brain
-  CN_IDS.forEach(function(id){ var c=/** @type {any} */(null); cnMeshes.forEach(function(m){ if(!c && m.userData.region===id && m.userData.full && m.userData.curve) c=m.userData.curve; }); var q=c.getPointAt(id==='cn_vag'||id==='cn_acc'?0.55:0.45); anchors[id]={p:q.clone(),n:null}; });
+  CN_IDS.forEach(function(id){ var c=(null       ); cnMeshes.forEach(function(m){ if(!c && m.userData.region===id && m.userData.full && m.userData.curve) c=m.userData.curve; }); var q=c.getPointAt(id==='cn_vag'||id==='cn_acc'?0.55:0.45); anchors[id]={p:q.clone(),n:null}; });
   anchors.cn_all={p:new THREE.Vector3(0,-0.45,0.35),n:null};
 })();
 // which organs each nerve reaches, and which eye muscles it moves
@@ -5254,8 +5264,8 @@ REGIONS.forEach(function(r,i){
 var selected=null, hovered=null, xray=false, xrayT=0, showLabels=true, autoSpin=false;
 var W=1,H=1,fitDist=5,topUI=100;
 var DEF={az:20*Math.PI/180, el:14*Math.PI/180};
-var cur={az:DEF.az,el:DEF.el,zoom:1,ox:0,oy:0,pm:1};
-var tgt={az:DEF.az,el:DEF.el,zoom:1,ox:0,oy:0,pm:1};
+var cur                     ={az:DEF.az,el:DEF.el,zoom:1,ox:0,oy:0,pm:1};
+var tgt                     ={az:DEF.az,el:DEF.el,zoom:1,ox:0,oy:0,pm:1};
 cur.fit=5; tgt.fit=5; var mode='brain', fitInit=false, DEFN={az:70*Math.PI/180,el:6*Math.PI/180};
 
 function applyColors(){
@@ -5322,6 +5332,7 @@ function updateViewTargets(){
   tgt.ox=W/2-cx; tgt.oy=H/2-cy;
   tgt.pm=open?(desktop?1.12:1.2):1;
 }
+// @ts-expect-error -- deliberately wraps the applyColors function declared above
 var _applyColors=applyColors; applyColors=function(){ if(mode==='diseases'){ applyDiseaseColors(); return; } if(mode==='senses'){ applySenseColors(); return; } if(mode==='think'){ applyThinkColors(); return; } if(mode==='hw'){ applyHWColors(); return; } if(mode==='sleep'){ applySleepColors(); return; } if(mode==='mind'){ applyMindColors(); return; } _applyColors(); if(mode==='sections') applySectionColors(); if(mode==='spine'){ pathTubes.forEach(function(m){ m.material.emissive.set(R[m.userData.region].color); }); applySpineHighlight(); } };
 function measureLabels(){ REGIONS.forEach(function(r){ labelEls[r.id]._w=labelEls[r.id].offsetWidth; }); }
 function layout(){
@@ -5562,7 +5573,7 @@ function step(d){
   select(list[(i+d+list.length)%list.length]);
 }
 function resetView(){
-  if(mode==='mind'){ var cd={states:[20,12,[0,-0.05,-0.02],1],moment:[38,10,[0,-0.05,0.15],1.05],networks:[28,24,[0,-0.05,-0.02],1],origin:[24,14,[0,-0.05,-0.05],1],mindw:[22,16,[0,-0.05,-0.02],1]}[csv]; tgt.az=cur.az+wrap(cd[0]*Math.PI/180-cur.az); tgt.el=cd[1]*Math.PI/180; tgt.zoom=cd[3]; CENTER_T.set(cd[2][0],cd[2][1],cd[2][2]); setSpin(false); if(selected) select(null); return; }
+  if(mode==='mind'){ var cd     ={states:[20,12,[0,-0.05,-0.02],1],moment:[38,10,[0,-0.05,0.15],1.05],networks:[28,24,[0,-0.05,-0.02],1],origin:[24,14,[0,-0.05,-0.05],1],mindw:[22,16,[0,-0.05,-0.02],1]}[csv]; tgt.az=cur.az+wrap(cd[0]*Math.PI/180-cur.az); tgt.el=cd[1]*Math.PI/180; tgt.zoom=cd[3]; CENTER_T.set(cd[2][0],cd[2][1],cd[2][2]); setSpin(false); if(selected) select(null); return; }
   if(mode==='sleep'){ tgt.az=cur.az+wrap(20*Math.PI/180-cur.az); tgt.el=(slv==='cycle'?14:10)*Math.PI/180; tgt.zoom=1; CENTER_T.copy(BRAIN_C); setSpin(false); if(selected) select(null); return; }
   if(mode==='hw'){ var hd=HW_DEF[hView]; tgt.az=cur.az+wrap(hd.az-cur.az); tgt.el=hd.el; tgt.zoom=1; CENTER_T.copy(HW_C[hView]); setSpin(false); if(selected) select(null); return; }
   if(mode==='think'){ var td=TH_DEF[tView]; tgt.az=cur.az+wrap(td.az-cur.az); tgt.el=td.el; tgt.zoom=1; CENTER_T.copy(TH_C[tView]); setSpin(false); if(selected) select(null); return; }
@@ -5592,7 +5603,7 @@ function shiftCenter(dx,dy,s,both){
   if(both){ CENTER.add(PV).add(PU); clampV(CENTER); }
 }
 function panBy(dx,dy){ if(dx||dy){ shiftCenter(-dx,-dy,pxWorld(cur.fit*cur.zoom*cur.pm),true); setSpin(false); } }
-function zoomAt(f,sx,sy){
+function zoomAt(f,sx ,sy ){
   var z0=tgt.zoom, z1=clamp(z0*f,zoomMin(),1.8);
   if(Math.abs(z1-z0)<1e-6) return;
   tgt.zoom=z1;
@@ -5661,7 +5672,7 @@ var MODE_BTN={brain:'mBrain',nerves:'mNerves',spine:'mSpine',sections:'mSections
 var MODE_ORDER=['brain','nerves','spine','sections','diseases','senses','think','hw','sleep','mind'];
 function modeOf(id){ var r=R[id]; return r.kind==='disease'?'diseases':(r.mode||'brain'); }
 function modeName(m){ var b=$('#'+MODE_BTN[m]), t=b && b.querySelector('.tl'); return (t||b).textContent; }
-function dayKey(t){ var d=t?new Date(t):new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+function dayKey(t ){ var d=t?new Date(t):new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
 var mineId=null, mineSeen=null, meEl=$('#me'), meBody=$('#meBody'), noteEl=$('#pNote'), favEl=$('#pFav');
 function minePart(){ var id=mode==='diseases'?(selected||curDisease):selected; return id && R[id]?id:null; }
 function syncMine(){
@@ -5672,9 +5683,13 @@ function syncMine(){
   // count a part as explored once its details are actually showing
   setTimeout(function(){ if(mineId===id && mineSeen!==id && panel.classList.contains('open')){ mineSeen=id; if(!d.viewed[id]) d.viewed[id]=Date.now(); d.opens[id]=(d.opens[id]||0)+1; d.days[dayKey()]=1; Store.save(); } },0);
 }
+// @ts-expect-error -- deliberately wraps the fillPanel function declared above
 var _fillPanel=fillPanel; fillPanel=function(r){ _fillPanel(r); syncMine(); };
+// @ts-expect-error -- deliberately wraps the fillDPanel function declared above
 var _fillDPanel=fillDPanel; fillDPanel=function(){ _fillDPanel(); syncMine(); };
+// @ts-expect-error -- deliberately wraps the closeDetails function declared above
 var _closeDetails=closeDetails; closeDetails=function(){ _closeDetails(); syncMine(); };
+// @ts-expect-error -- deliberately wraps the setMode function declared above
 var _setMode=setMode; setMode=function(m){ var was=mode; _setMode(m); if(mode!==was){ var d=Store.get(); d.modes[mode]=(d.modes[mode]||0)+1; d.days[dayKey()]=1; Store.save(); } };
 favEl.addEventListener('click',function(){ var id=mineId; if(!id) return; var d=Store.get(); if(d.fav[id]) delete d.fav[id]; else d.fav[id]=Date.now(); Store.save(); syncMine(); });
 noteEl.addEventListener('input',function(){ var id=mineId; if(!id) return; var d=Store.get(), t=noteEl.value; if(t.trim()) d.notes[id]={t:t,ts:Date.now()}; else delete d.notes[id]; Store.save(); });
@@ -5713,10 +5728,10 @@ function makeQuiz(m){
 function quizModes(){ return MODE_ORDER.filter(function(m){ var p=quizPool(m); return p.parts.length>=4 && p.qs.length>=4; }); }
 
 // the My learning window
-function h(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
-function btn(txt,fn,cls){ var b=h('button',cls||null,txt); b.type='button'; b.addEventListener('click',fn); return b; }
+function h(tag,cls ,txt ){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+function btn(txt,fn,cls ){ var b=h('button',cls||null,txt); b.type='button'; b.addEventListener('click',fn); return b; }
 function openMe(){ renderMe(); meEl.classList.remove('hidden'); $('#meClose').focus(); }
-function closeMe(keepFocus){ if(meEl.classList.contains('hidden')) return; meEl.classList.add('hidden'); quiz=null; if(!keepFocus) $('#meBtn').focus(); }
+function closeMe(keepFocus ){ if(meEl.classList.contains('hidden')) return; meEl.classList.add('hidden'); quiz=null; if(!keepFocus) $('#meBtn').focus(); }
 function streak(days){ var n=0, t=new Date(); if(!days[dayKey(t)]) t.setDate(t.getDate()-1); while(days[dayKey(t)]){ n++; t.setDate(t.getDate()-1); } return n; }
 function renderMe(){
   var d=Store.get(); meBody.innerHTML=''; $('#meTitle').textContent='My learning';
@@ -5775,7 +5790,7 @@ function downloadBackup(){
   Store.flush(); var blob=new Blob([JSON.stringify(Store.get(),null,1)],{type:'application/json'}), a=document.createElement('a');
   a.href=URL.createObjectURL(blob); a.download='brain-explorer-backup-'+dayKey()+'.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); },1000);
 }
-$('#meFile').addEventListener('change',function(){ var inp=/** @type {HTMLInputElement} */(this), f=inp.files && inp.files[0]; inp.value=''; if(!f) return; var rd=new FileReader();
+$('#meFile').addEventListener('change',function(){ var inp=(this                    ), f=inp.files && inp.files[0]; inp.value=''; if(!f) return; var rd=new FileReader();
   rd.onload=function(){ var d=null; try{ d=Store.clean(JSON.parse(String(rd.result))); }catch(e){}
     if(!d){ window.alert('That file is not a Brain Explorer backup.'); return; }
     if(window.confirm('Replace your saved progress, favorites, notes and quiz scores on this device with this backup?')){ var saved=Store.replace(d); mineId=null; syncMine(); renderMe(); $('#meClose').focus(); if(!saved) window.alert('The backup is showing now, but this device would not save it, so it will be gone when you close the app.'); } };
@@ -5850,7 +5865,7 @@ function renderFind(){
   ids.forEach(function(id){ findList.appendChild(findItem(id)); });
 }
 function openFind(){ closeMe(true); findEl.classList.remove('hidden'); findIn.value=''; renderFind(); findIn.focus(); }
-function closeFind(keepFocus){ if(findEl.classList.contains('hidden')) return; findEl.classList.add('hidden'); if(!keepFocus) $('#findBtn').focus(); }
+function closeFind(keepFocus ){ if(findEl.classList.contains('hidden')) return; findEl.classList.add('hidden'); if(!keepFocus) $('#findBtn').focus(); }
 findIn.addEventListener('input',function(){ clearTimeout(findT); findT=setTimeout(function(){ findT=0; renderFind(); },90); });
 findIn.addEventListener('keydown',function(e){ if(e.key==='ArrowDown' || e.key==='Enter'){ if(findT){ clearTimeout(findT); findT=0; renderFind(); } /* act on what is typed now, not on results still waiting to refresh */ var f=findList.querySelector('.find-item'); if(f){ e.preventDefault(); if(e.key==='Enter') f.click(); else f.focus(); } } });
 findList.addEventListener('keydown',function(e){ var items=Array.prototype.slice.call(findList.querySelectorAll('.find-item')), i=items.indexOf(document.activeElement); if(i<0) return;
@@ -5865,12 +5880,12 @@ if('serviceWorker' in navigator && window.isSecureContext && /^https?:$/.test(lo
 $('#goBtn').addEventListener('click',function(){ intro.classList.add('hidden'); canvas.focus({preventScroll:true}); });
 $('#infoBtn').addEventListener('click',function(){ intro.classList.remove('hidden'); $('#goBtn').focus(); });
 window.addEventListener('keydown',function(e){
-  if(e.target && (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA') && e.key!=='Escape') return;
+  if(e.target && ((e.target               ).tagName==='INPUT' || (e.target               ).tagName==='TEXTAREA') && e.key!=='Escape') return;
   if(!meEl.classList.contains('hidden')){ if(e.key==='Escape'){ e.preventDefault(); closeMe(); } return; }
   if(!findEl.classList.contains('hidden')){ if(e.key==='Escape'){ e.preventDefault(); closeFind(); } return; }
   if(e.key==='/' && intro.classList.contains('hidden')){ e.preventDefault(); openFind(); return; }
   if(e.ctrlKey || e.metaKey || e.altKey) return;
-  if(/^Arrow/.test(e.key) && e.target && e.target.closest && e.target.closest('[role=tab],[role=slider]')) return;
+  if(/^Arrow/.test(e.key) && e.target && (e.target               ).closest && (e.target               ).closest('[role=tab],[role=slider]')) return;
   if(e.key==='Escape'){ if(!ddMenu.hidden) closeDD(); else if(!intro.classList.contains('hidden')) $('#goBtn').click(); else closeDetails(); }
   else if(e.key==='+' || e.key==='='){ zoomAt(1/1.25); }
   else if(e.key==='-' || e.key==='_'){ zoomAt(1.25); }
@@ -6075,14 +6090,14 @@ var DIS={
 };
 /* ------------------------------------------------------------ simulated diseases */
 var dView='brain', curDisease=null, D=null, xrayBefore=false, stageT=0, dPlaying=false, dSnap=null, lastSi=-1, tT=0;
-var DMG={}, dPri=[], dInit=false, dGroup=null, ventMesh=[], dopTubes=[], brainPts={}, bodyPts=null, brainPool=[], bodyPool=[], armPiv=null, miniMats=null;
+var DMG                     ={}, dPri=[], dInit=false, dGroup=null, ventMesh=[], dopTubes=[], brainPts={}, bodyPts=null, brainPool=[], bodyPool=[], armPiv=null, miniMats=null;
 var CORT_C=new THREE.Vector3(0,0.2,0), dbar=$('#dbar');
 var BRAIN_IDS=REGIONS.filter(function(r){ return (r.mode||'brain')==='brain' && (r.kind==='cortex'||r.kind==='deep'||r.kind==='mesh'||r.kind==='cover'); }).map(function(r){ return r.id; });
 var NERVE_IDS=REGIONS.filter(function(r){ return r.mode==='nerves'; }).map(function(r){ return r.id; });
 var LIMBS=['n_brachial','n_median','n_ulnar','n_radial','n_axillary','n_musculo','n_femoral','n_sciatic','n_tibial','n_fibular','n_obturator','n_lumbar','n_sacral'];
 function bodyView(){ return mode==='nerves'||mode==='sections'||(mode==='diseases'&&dView==='body')||(mode==='senses'&&seView==='body'); }
 function mix(a,b,t){ return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]; }
-var HEAT=[[0,'#d6dbe4'],[0.25,'#ffd166'],[0.5,'#ff9f43'],[0.75,'#e63946'],[1,'#6a0f2a']].map(function(a){ return [a[0],hexArr(a[1])]; });
+var HEAT       =[[0,'#d6dbe4'],[0.25,'#ffd166'],[0.5,'#ff9f43'],[0.75,'#e63946'],[1,'#6a0f2a']].map(function(a){ return [a[0],hexArr(a[1])]; });
 function heat(d){ d=clamp(d,0,1); for(var i=1;i<HEAT.length;i++){ if(d<=HEAT[i][0]){ var a=HEAT[i-1],b=HEAT[i]; return mix(a[1],b[1],(d-a[0])/(b[0]-a[0])); } } return HEAT[HEAT.length-1][1]; }
 var SN_DARK=hexArr('#2a1a17'), SN_PALE=hexArr('#d9cbc4'), NERVE_OK=hexArr('#e8d9a8'), DOP_ON=hexArr('#ffcf56'), DOP_OFF=hexArr('#8a8f98');
 var trigTubes=[], dWaveWas=false, WE=hexArr('#e9fdff'), WS=hexArr('#24305e'), TRIG_C=hexArr('#ff8a80');
@@ -6163,7 +6178,7 @@ function initDiseases(){
   bodyPts=mk(nerveGroup,PCOL.lewy,bodyPool.length,0.03);
   nerveTubes.forEach(function(m){ sideOf(m); m.userData.ph=Math.random()*6.28; });
   armPiv={};
-  [['r',1],['l',-1]].forEach(function(a){
+  [['r',1],['l',-1]].forEach(function(a     ){
     var s=a[1], piv=new THREE.Group(); piv.position.set(s*0.43,1.3,0);
     nerveGroup.children.slice().forEach(function(ch){
       if(ch.isGroup || ch.isPoints) return;
@@ -6395,7 +6410,7 @@ function legendHTML(){
   h+='</div>';
   return h;
 }
-function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+function el(tag,cls ,text ){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
 function fillDPanel(){
   if(!D) return;
   $('#pMore').hidden=true; $('#hFuncs').hidden=$('#pFuncs').hidden=false;
@@ -6670,15 +6685,15 @@ function buildSenses(){
   // a point inside the brainstem: t runs from the top of the midbrain (0) to the bottom of the medulla (1);
   // ax and az are fractions of the local radius (+z is the front, -z the back)
   function S(t,ax,az){ var c=stemCurve.getPointAt(t), r=0.12*stemTaper(t); return [c.x+ax*r,c.y,c.z+az*r]; }
-  function cortex(dir,s,lift){ var p=surfacePoint(dir,s,lift==null?-0.04:lift); return [p.x,p.y,p.z]; }
+  function cortex(dir,s,lift ){ var p=surfacePoint(dir,s,lift==null?-0.04:lift); return [p.x,p.y,p.z]; }
   function B2(p){ return [p[0]*0.16,1.8+p[1]*0.16,p[2]*0.16]; }   // brain coordinates -> the small brain in the body model
-  function reg(id,m,view,kind,parent){
+  function reg(id,m,view,kind,parent ){
     m.userData={region:id,sense:true,view:view,kind:kind,tex:m.userData.tex,base:[m.material.color.r,m.material.color.g,m.material.color.b]};
     if(kind==='path'){ sensePaths.push(m); m.renderOrder=6; }
     R[id].meshes.push(m); (parent||(view==='head'?senseHead:senseBody)).add(m);
     (view==='head'?sensePickHead:sensePickBody).push(m); return m;
   }
-  function path(id,pts,view,rad){
+  function path(id,pts,view ,rad ){
     view=view||'head';
     var col=R[id].color, c=new THREE.CatmullRomCurve3(pts.map(V),false,'centripetal'), L=c.getLength();
     var tex=pulseTex.clone(); tex.needsUpdate=true; tex.wrapS=THREE.RepeatWrapping; tex.repeat.set(Math.max(1,Math.round(L/(view==='head'?0.14:0.2))),1);
@@ -6686,9 +6701,9 @@ function buildSenses(){
       new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:1,emissiveMap:tex,roughness:0.4}));
     m.userData.tex=tex; return reg(id,m,view,'path');
   }
-  function mat(c,o){ return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.5},o||{})); }
-  function organ(id,geo,m,pos,scl,view){ var o=new THREE.Mesh(geo,m); if(pos) o.position.set(pos[0],pos[1],pos[2]); if(scl) o.scale.set(scl[0],scl[1],scl[2]); return reg(id,o,view||'head','organ'); }
-  function sph(r,w,h){ return new THREE.SphereGeometry(r,w||24,h||16); }
+  function mat(c,o ){ return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.5},o||{})); }
+  function organ(id,geo,m,pos ,scl ,view ){ var o=new THREE.Mesh(geo,m); if(pos) o.position.set(pos[0],pos[1],pos[2]); if(scl) o.scale.set(scl[0],scl[1],scl[2]); return reg(id,o,view||'head','organ'); }
+  function sph(r,w ,h ){ return new THREE.SphereGeometry(r,w||24,h||16); }
   function stations(id,view,list){ list.forEach(function(st){
     var el=document.createElement('div'); el.className='label stn'; el.style.setProperty('--c',R[id].color); el.innerHTML='<i class="dot"></i>'; el.appendChild(document.createTextNode(st[0]));
     labelsEl.appendChild(el); stnEls.push({el:el,p:V(st[1]),id:id,view:view}); }); }
@@ -6707,7 +6722,7 @@ function buildSenses(){
 
   /* ---- see-through head */
   var skin=new THREE.MeshStandardMaterial({color:'#9fb3d1',transparent:true,opacity:0.1,roughness:0.8,depthWrite:false});
-  function shell(geo,p,sc){ var m=new THREE.Mesh(geo,skin); m.position.set(p[0],p[1],p[2]); if(sc) m.scale.set(sc[0],sc[1],sc[2]); m.renderOrder=9; senseHead.add(m); return m; }
+  function shell(geo,p,sc ){ var m=new THREE.Mesh(geo,skin); m.position.set(p[0],p[1],p[2]); if(sc) m.scale.set(sc[0],sc[1],sc[2]); m.renderOrder=9; senseHead.add(m); return m; }
   shell(sph(1,40,28),[0,0.08,-0.03],[0.98,0.9,1.2]);
   shell(sph(1,36,24),[0,-0.62,0.6],[0.66,0.72,0.62]);
   shell(new THREE.CylinderGeometry(0.42,0.46,0.9,28,1,true),[0,-1.3,-0.2]);
@@ -6837,7 +6852,7 @@ function buildSenses(){
   });
   intB.push([S(1.0,0.2,0.0),S(0.8,0.4,-0.2),PB(1)],[S(1.0,-0.2,0.0),S(0.8,-0.4,-0.2),PB(-1)]);   // spinal routes from the organs join in
   intB.push([S(1.0,0,-0.6),S(0.92,0.08,-0.82),S(0.8,0,-0.3),S(0.6,-0.2,0.05),S(0.35,-0.35,0.0),S(0.15,-0.45,-0.1),VPL(-1),[-0.36,0.06,-0.06],InsP(-1)]);   // midline dorsal column route for pelvic and abdominal organ pain
-  [['se_touch',touchB],['se_temp',tempB],['se_pain',painB],['se_proprio',propB],['se_intero',intB]].forEach(function(e){ e[1].forEach(function(p){ path(e[0],p,'head',0.008); }); });
+  [['se_touch',touchB],['se_temp',tempB],['se_pain',painB],['se_proprio',propB],['se_intero',intB]].forEach(function(e     ){ e[1].forEach(function(p){ path(e[0],p,'head',0.008); }); });
   // internal senses arrive from the neck: the vagus nerve (heart, lungs, gut) and the glossopharyngeal nerve from the carotid sinus
   bothSides(function(s){
     organ('se_intero',sph(0.022,16,12),mat('#c5e04a',{emissive:'#c5e04a',emissiveIntensity:0.5}),[s*0.2,-1.3,0.14]);
@@ -6866,7 +6881,7 @@ function buildSenses(){
   /* ---- body view: receptors and the full route up the spinal cord into the brain */
   function cz(y){ return y>=0.6?cordZ(y):-0.12; }
   function up(x,y0,y1,dz){ var o=[]; for(var y=y0;y<=y1+1e-6;y+=0.08) o.push([x,y,cz(y)+dz]); if(o[o.length-1][1]<y1) o.push([x,y1,cz(y1)+dz]); return o; }
-  function marker(id,p,r,c){ var m=new THREE.Mesh(sph(r||0.022,16,12),new THREE.MeshStandardMaterial({color:c||R[id].color,emissive:c||R[id].color,emissiveIntensity:0.5,roughness:0.4})); m.position.set(p[0],p[1],p[2]); return reg(id,m,'body','marker'); }
+  function marker(id,p,r ,c ){ var m=new THREE.Mesh(sph(r||0.022,16,12),new THREE.MeshStandardMaterial({color:c||R[id].color,emissive:c||R[id].color,emissiveIntensity:0.5,roughness:0.4})); m.position.set(p[0],p[1],p[2]); return reg(id,m,'body','marker'); }
   function brainEnd(id,list){ list.forEach(function(p){ path(id,p.map(B2),'body',0.0035); }); }
   // touch: fingertip, median nerve, C7 root, dorsal column (same side), then into the brain
   var tip=[0.682,-0.355,0.065];
@@ -6907,7 +6922,7 @@ function buildSenses(){
   // Vagus nerves (heart, aortic arch, lungs, stomach, liver, intestines), glossopharyngeal nerves (carotid sinus),
   // spinal visceral nerves (heart, kidneys) into the thoracic and lumbar cord, sacral nerves (bladder).
   var IC='#c5e04a';
-  function viscus(p,sc,op){ return organ('se_intero',sph(1,24,16),mat(IC,{transparent:true,opacity:op||0.35,depthWrite:false}),p,sc,'body'); }
+  function viscus(p,sc,op ){ return organ('se_intero',sph(1,24,16),mat(IC,{transparent:true,opacity:op||0.35,depthWrite:false}),p,sc,'body'); }
   var HEART=[0.03,1.07,0.07], AORTA=[0.03,1.25,0.045], STOM=[0.12,0.66,0.12], LIVER=[-0.11,0.8,0.09], GUT=[0,0.36,0.11], BLAD=[0,0.03,0.12];
   viscus(HEART,[0.06,0.07,0.05],0.45); viscus(STOM,[0.09,0.07,0.05]); viscus(LIVER,[0.13,0.07,0.07]); viscus(GUT,[0.16,0.12,0.05],0.25); viscus(BLAD,[0.06,0.05,0.05],0.45);
   [1,-1].forEach(function(s){ viscus([s*0.17,1.13,0.0],[0.1,0.17,0.08],0.18); viscus([s*0.11,0.6,-0.085],[0.035,0.055,0.03],0.5); });   // lungs, kidneys
@@ -7029,7 +7044,7 @@ function setNerveFade(on){
     m.needsUpdate=true;
   });
 }
-function setSeView(v,keep){
+function setSeView(v,keep ){
   if(v===seView) return;
   seView=v;
   $('#seHead').classList.toggle('on',v==='head'); $('#seBody').classList.toggle('on',v==='body');
@@ -7065,7 +7080,7 @@ function updateStations(taken){
     taken.push({x:x,y:y,w:w}); setLbl(st.el,true,x,y);
   });
 }
-function senseList(title,items,ordered){
+function senseList(title,items,ordered ){
   var tree=$('#pTree'); tree.appendChild(el('h3',null,title));
   var l=el(ordered?'ol':'ul',ordered?'steps':null); items.forEach(function(t){ l.appendChild(el('li',null,t)); }); tree.appendChild(l);
 }
@@ -7234,7 +7249,7 @@ CORTEX_IDS.forEach(function(id){ THINK_MAP[id]='th_cerebrum'; });
 var TH_ALSO={th_projection:['thalamus'],th_loop:['thalamus']};
 var CB_ZONES=['th_cb_vermis','th_cb_para','th_cb_lat','th_cb_floc'];
 var tView='cerebrum', thBuilt=false, thCer=new THREE.Group(), thNeo=new THREE.Group(), thCb=new THREE.Group(), TH_G={cerebrum:thCer,neocortex:thNeo,cerebellum:thCb};
-var thPick={cerebrum:[],neocortex:[],cerebellum:[]}, thPaths=[], thStn=[], thAnch={cerebrum:{},neocortex:{},cerebellum:{}}, thCerMats=[], cbMesh=null, thXrayBefore=false;
+var thPick={cerebrum:[],neocortex:[],cerebellum:[]}, thPaths=[], thStn=[], thAnch                                     ={cerebrum:{},neocortex:{},cerebellum:{}}, thCerMats=[], cbMesh=null, thXrayBefore=false;
 var TH_C={cerebrum:BRAIN_C,neocortex:new THREE.Vector3(0,-0.14,0),cerebellum:new THREE.Vector3(1.0,-0.1,0.1)};
 var TH_DEF={cerebrum:{az:30*Math.PI/180,el:15*Math.PI/180},neocortex:{az:35*Math.PI/180,el:14*Math.PI/180},cerebellum:{az:-72*Math.PI/180,el:24*Math.PI/180}};
 var TH_FIT={cerebrum:1,neocortex:1.05,cerebellum:1.55};
@@ -7298,11 +7313,11 @@ function buildThink(){
     });
     buckets={}; border=[];
   }
-  function mesh(geo,mat,p,s){ var m=new THREE.Mesh(geo,mat); if(p) m.position.set(p[0],p[1],p[2]); if(s) m.scale.set(s[0],s[1],s[2]); return m; }
+  function mesh(geo,mat,p,s ){ var m=new THREE.Mesh(geo,mat); if(p) m.position.set(p[0],p[1],p[2]); if(s) m.scale.set(s[0],s[1],s[2]); return m; }
   function curveOf(pts){ return new THREE.CatmullRomCurve3(pts.map(V),false,'centripetal'); }
-  function tube(pts,r,mat,rad){ var c=curveOf(pts); return new THREE.Mesh(new THREE.TubeGeometry(c,Math.max(6,Math.round(c.getLength()*40)),r,rad||6,false),mat); }
+  function tube(pts,r,mat,rad ){ var c=curveOf(pts); return new THREE.Mesh(new THREE.TubeGeometry(c,Math.max(6,Math.round(c.getLength()*40)),r,rad||6,false),mat); }
   function seg(a,b,r,mat){ return new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(V(a),V(b)),1,r,5,false),mat); }
-  function pulseMesh(pts,r,col,step){
+  function pulseMesh(pts,r,col,step ){
     var c=curveOf(pts), L=c.getLength(), tex=pulseTex.clone(); tex.needsUpdate=true; tex.wrapS=THREE.RepeatWrapping;
     tex.repeat.set(Math.max(1,Math.round(L/(step||0.16))),1); tex.offset.x=rnd();
     var m=new THREE.Mesh(new THREE.TubeGeometry(c,Math.max(10,Math.round(L*55)),r,7,false),tmat(col,{emissive:col,emissiveMap:tex,roughness:0.4}));
@@ -7311,7 +7326,7 @@ function buildThink(){
   function stations(id,view,list){ list.forEach(function(st){
     var el=document.createElement('div'); el.className='label stn'; el.style.setProperty('--c',R[id].color); el.innerHTML='<i class="dot"></i>'; el.appendChild(document.createTextNode(st[0]));
     labelsEl.appendChild(el); thStn.push({el:el,p:st[1].isVector3?st[1].clone():V(st[1]),n:st[2]?(st[2].isVector3?st[2].clone():V(st[2]).normalize()):null,id:id,view:view}); }); }
-  function anch(view,id,p,n){ thAnch[view][id]={p:p.isVector3?p.clone():V(p),n:n?(n.isVector3?n.clone():V(n).normalize()):null}; }
+  function anch(view,id,p,n ){ thAnch[view][id]={p:p.isVector3?p.clone():V(p),n:n?(n.isVector3?n.clone():V(n).normalize()):null}; }
   function both(fn){ [1,-1].forEach(fn); }
   function M(s,pts){ return pts.map(function(p){ return [s*p[0],p[1],p[2]]; }); }
 
@@ -7339,7 +7354,7 @@ function buildThink(){
   });
   var LC=R.th_loop.color;
   both(function(s){
-    function L(pts,r){ put('th_loop','cerebrum','p',pulseMesh(M(s,pts),r||0.017,LC,0.13),{kind:'path',pri:2}); }
+    function L(pts,r ){ put('th_loop','cerebrum','p',pulseMesh(M(s,pts),r||0.017,LC,0.13),{kind:'path',pri:2}); }
     [[0.42,0.56,0.32],[0.42,0.5,-0.3]].forEach(function(c){ L([c,[0.3,0.3,c[2]*0.5],[0.2,0.08,0.02],[0.09,-0.16,0.03],[0.05,-0.38,0.07]]); });   // cortex -> pons
     L([[0.05,-0.38,0.07],[0.0,-0.42,0.06],[-0.08,-0.43,0.03],[-0.17,-0.42,-0.12],[-0.27,-0.4,-0.33],[-0.34,-0.38,-0.55],[-0.38,-0.36,-0.72]],0.019);              // crosses, middle peduncle -> cerebellum
     L([[-0.24,-0.4,-0.66],[-0.2,-0.38,-0.5],[-0.13,-0.32,-0.32],[-0.04,-0.2,-0.13],[0.04,-0.06,-0.07],[0.13,0.08,-0.05]]);                                       // dentate -> superior peduncle -> crosses -> thalamus
@@ -7350,7 +7365,7 @@ function buildThink(){
   });
   flush();
   // label anchors and stations (cerebrum)
-  function sp(d,s,l){ return surfacePoint(d,s||1,l==null?0.02:l); }
+  function sp(d,s ,l ){ return surfacePoint(d,s||1,l==null?0.02:l); }
   function nd(d){ return new THREE.Vector3(d[0],d[1],d[2]).normalize(); }
   anch('cerebrum','th_cerebrum',sp(lat(0.25,0.3)),nd(lat(0.25,0.3)));
   anch('cerebrum','th_hemispheres',sp([0.25,0.95,0.15],-1),[-0.2,1,0.1]);
@@ -7469,7 +7484,7 @@ function buildThink(){
     treg('th_cerebellum',cbMesh,'cerebellum',{pri:3,kind:'cbcortex',ro:3});
     cbMesh.userData.zone=zone;
   })();
-  function cbP(d,lift){ var l=Math.hypot(d[0],d[1],d[2]), u=[d[0]/l,d[1]/l,d[2]/l], q=cbShape(u[0],u[1],u[2]); return [q[0]+u[0]*(lift||0.02),q[1]+u[1]*(lift||0.02),q[2]+u[2]*(lift||0.02)]; }
+  function cbP(d,lift ){ var l=Math.hypot(d[0],d[1],d[2]), u=[d[0]/l,d[1]/l,d[2]/l], q=cbShape(u[0],u[1],u[2]); return [q[0]+u[0]*(lift||0.02),q[1]+u[1]*(lift||0.02),q[2]+u[2]*(lift||0.02)]; }
   anch('cerebellum','th_cb_vermis',cbP([0,0.55,-0.83]),[0,0.6,-0.8]); anch('cerebellum','th_cb_para',cbP([0.24,0.75,-0.6]),[0.2,0.8,-0.55]);
   anch('cerebellum','th_cb_lat',cbP([0.78,0.1,-0.6]),[0.8,0.1,-0.6]); anch('cerebellum','th_cb_floc',cbP([0.62,-0.55,0.55]),[0.5,-0.6,0.6]);
   stations('th_cerebellum','cerebellum',[['Anterior lobe',cbP([0.3,0.62,0.73]),[0.2,0.7,0.6]],['Primary fissure',cbP([0.35,Math.sin(1.95),Math.cos(1.95)],0.03),[0.2,0.9,-0.3]],['Posterior lobe',cbP([0.45,0.2,-0.87]),[0.4,0.2,-0.9]],
@@ -7478,7 +7493,7 @@ function buildThink(){
   // deep nuclei
   var NUM=tmat(R.th_cb_nuclei.color,{roughness:0.35,emissive:R.th_cb_nuclei.color,emissiveIntensity:0.2});
   var dg=new THREE.SphereGeometry(1,40,28), dp=dg.attributes.position;
-  for(var k=0;k<dp.count;k++){ var x=dp.getX(k), y=dp.getY(k), z=dp.getZ(k), f=1+0.13*Math.sin(9*Math.atan2(y,z))*Math.sqrt(Math.max(0,1-x*x)); dp.setXYZ(k,x*f,y*f,z*f); }
+  for(var k=0;k<dp.count;k++){ var x     =dp.getX(k), y     =dp.getY(k), z     =dp.getZ(k), f=1+0.13*Math.sin(9*Math.atan2(y,z))*Math.sqrt(Math.max(0,1-x*x)); dp.setXYZ(k,x*f,y*f,z*f); }
   dg.computeVertexNormals();
   var NUC={dentate:[0.38,-0.02,0.18],emboliform:[0.23,0.0,0.24],globose:[0.16,-0.03,0.2],fastigial:[0.06,0.06,0.28]};
   both(function(s){
@@ -7495,7 +7510,7 @@ function buildThink(){
   var stem=mesh(new THREE.CylinderGeometry(0.24,0.18,1.9,28,1,false),stemM,[0,-0.22,0.98]); stem.renderOrder=4; thCb.add(stem);
   var pons=mesh(new THREE.SphereGeometry(1,28,18),stemM,[0,0.04,1.04],[0.36,0.3,0.28]); pons.renderOrder=4; thCb.add(pons);
   // peduncles: input through the middle and inferior, output through the superior (animated)
-  var PC=R.th_cb_ped.color, PED={};
+  var PC=R.th_cb_ped.color, PED                     ={};
   both(function(s){
     var mcp=M(s,[[0.16,0.02,1.0],[0.34,0.0,0.8],[0.45,-0.03,0.5],[0.5,-0.04,0.22]]), icp=M(s,[[0.12,-0.62,0.95],[0.22,-0.42,0.74],[0.3,-0.22,0.48],[0.34,-0.12,0.25]]),
         scp=M(s,[[0.36,-0.01,0.2],[0.27,0.18,0.5],[0.14,0.45,0.82],[0.05,0.62,0.96]]);
@@ -7510,7 +7525,7 @@ function buildThink(){
 
   // one folium, enlarged, beside the cerebellum
   var fol=new THREE.Group(); fol.position.set(2.25,-0.12,0.15); fol.rotation.y=0.32; thCb.add(fol);
-  var FX=0.5, FZ=0.32, FL=[[0.5,0.02,'#ffd6e7'],[0.02,-0.04,'#ff8fab'],[-0.04,-0.45,'#b2f2bb'],[-0.45,-0.7,'#dee2e6']];
+  var FX=0.5, FZ=0.32, FL       =[[0.5,0.02,'#ffd6e7'],[0.02,-0.04,'#ff8fab'],[-0.04,-0.45,'#b2f2bb'],[-0.45,-0.7,'#dee2e6']];
   FL.forEach(function(l){ var h=l[0]-l[1], g=new THREE.BoxGeometry(2*FX,h,2*FZ);
     treg('th_cb_folium',mesh(g,tmat(l[2],{transparent:true,opacity:0.22,depthWrite:false,roughness:0.8}),[0,(l[0]+l[1])/2,0]),'cerebellum',{pri:1,vol:true,ro:1,parent:fol});
     var e=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:'#c48aa5',transparent:true,opacity:0.55})); e.position.set(0,(l[0]+l[1])/2,0); fol.add(e); });
@@ -7630,7 +7645,7 @@ function applyThinkColors(){
     var clear=cbClear(); cbMesh.material.opacity=clear?0.2:1; cbMesh.material.depthWrite=!clear; cbMesh.userData.vol=clear; cbMesh.userData.pri=clear?1:3;
   }
 }
-function setTView(v,keep){
+function setTView(v,keep ){
   if(v===tView) return;
   tView=v;
   [['#tvCer','cerebrum'],['#tvNeo','neocortex'],['#tvCb','cerebellum']].forEach(function(b){ var on=b[1]===v; $(b[0]).classList.toggle('on',on); $(b[0]).setAttribute('aria-selected',on?'true':'false'); });
@@ -7948,7 +7963,7 @@ function buildHW(){
   function V(a){ return a.isVector3?a.clone():new THREE.Vector3(a[0],a[1],a[2]); }
   var rnd=(function(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; })(7731);
   function rr(a,b){ return a+(b-a)*rnd(); }
-  function tmat(c,o){ return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.5,metalness:0},o||{})); }
+  function tmat(c,o ){ return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.5,metalness:0},o||{})); }
   function hreg(id,m,view,o){
     o=o||{};
     m.userData={region:id,hw:true,view:view,net:o.net||null,kind:o.kind||'part',pri:o.pri||2,vol:!!o.vol,box:o.parent?1:0,tex:m.userData.tex||null,spd:m.userData.spd||0.8,grp:HW_G[view],
@@ -7976,12 +7991,12 @@ function buildHW(){
     });
     buckets={}; order=[];
   }
-  function mesh(geo,mat,p,s){ var m=new THREE.Mesh(geo,mat); if(p) m.position.set(p[0],p[1],p[2]); if(s) m.scale.set(s[0],s[1],s[2]); return m; }
+  function mesh(geo,mat,p,s ){ var m=new THREE.Mesh(geo,mat); if(p) m.position.set(p[0],p[1],p[2]); if(s) m.scale.set(s[0],s[1],s[2]); return m; }
   function curveOf(pts){ return new THREE.CatmullRomCurve3(pts.map(V),false,'centripetal'); }
-  function tube(pts,r,mat,rad){ var c=curveOf(pts); return new THREE.Mesh(new THREE.TubeGeometry(c,Math.max(6,Math.round(c.getLength()*40)),r,rad||7,false),mat); }
+  function tube(pts,r,mat,rad ){ var c=curveOf(pts); return new THREE.Mesh(new THREE.TubeGeometry(c,Math.max(6,Math.round(c.getLength()*40)),r,rad||7,false),mat); }
   var UP=new THREE.Vector3(0,1,0);
-  function cyl(a,b,r1,r2,mat,rad){ var A=V(a), B=V(b), d=B.clone().sub(A), L=d.length(); var m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,L,rad||7,1),mat); m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(UP,d.normalize()); return m; }
-  function pulseMesh(pts,r,col,step,spd){
+  function cyl(a,b,r1,r2,mat,rad ){ var A=V(a), B=V(b), d=B.clone().sub(A), L=d.length(); var m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,L,rad||7,1),mat); m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(UP,d.normalize()); return m; }
+  function pulseMesh(pts,r,col,step,spd ){
     var c=curveOf(pts), L=c.getLength(), tex=pulseTex.clone(); tex.needsUpdate=true; tex.wrapS=THREE.RepeatWrapping;
     tex.repeat.set(Math.max(1,Math.round(L/(step||0.16))),1); tex.offset.x=rnd();
     var m=new THREE.Mesh(new THREE.TubeGeometry(c,Math.max(10,Math.round(L*55)),r,7,false),tmat(col,{emissive:col,emissiveMap:tex,roughness:0.4}));
@@ -7990,8 +8005,8 @@ function buildHW(){
   function stations(id,view,list){ list.forEach(function(st){
     var el=document.createElement('div'); el.className='label stn'; el.style.setProperty('--c',R[id].color); el.innerHTML='<i class="dot"></i>'; el.appendChild(document.createTextNode(st[0]));
     labelsEl.appendChild(el); hwStn.push({el:el,p:V(st[1]),n:st[2]?V(st[2]).normalize():null,id:id,view:view}); }); }
-  function anch(view,id,p,n){ hwAnch[view][id]={p:V(p),n:n?V(n).normalize():null}; }
-  function edges(geo,col,p,parent,op){ var e=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op||0.55})); e.position.set(p[0],p[1],p[2]); (parent||hwNeu).add(e); return e; }
+  function anch(view,id,p,n ){ hwAnch[view][id]={p:V(p),n:n?V(n).normalize():null}; }
+  function edges(geo,col,p,parent,op ){ var e=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op||0.55})); e.position.set(p[0],p[1],p[2]); (parent||hwNeu).add(e); return e; }
   function sphereBumps(r,seg,fn){ var g=new THREE.SphereGeometry(r,seg,Math.round(seg*0.7)), p=g.attributes.position, v=new THREE.Vector3(); for(var i=0;i<p.count;i++){ v.set(p.getX(i),p.getY(i),p.getZ(i)); var k=fn(v.clone().normalize()); p.setXYZ(i,v.x*k,v.y*k,v.z*k); } g.computeVertexNormals(); return g; }
   // a branching tree of tapered cylinders; calls onSeg(a,b,r,depth) for every segment
   function tree(root,dirs,len,r0,depth,mat,id,view,key,parent,spines,spineMat,spineId,bend){
@@ -8031,7 +8046,7 @@ function buildHW(){
   var nSeg=6, gap=0.05/axL, t0=0.12;
   for(var i=0;i<nSeg;i++){
     var a=t0+i*(1-t0)/nSeg, b=a+(1-t0)/nSeg-gap; if(i===nSeg-1) b-=0.07;
-    var sub=new THREE.Curve(); sub.getPoint=function(t,o){ return axC.getPointAt(this.a+(this.b-this.a)*t,o); }; sub.a=a; sub.b=b;
+    var sub     =new THREE.Curve(); sub.getPoint=function(t,o){ return axC.getPointAt(this.a+(this.b-this.a)*t,o); }; sub.a=a; sub.b=b;
     var g=new THREE.TubeGeometry(sub,24,0.075,14,false); put('hw_myelin','neuron','m',new THREE.Mesh(g,MYM),{pri:2});
     [a,b].forEach(function(t){ var c=axC.getPointAt(t), e=mesh(new THREE.SphereGeometry(0.078,14,10),MYM,[c.x,c.y,c.z],[0.35,1,1]); put('hw_myelin','neuron','m',e,{pri:2}); });
     if(i<nSeg-1){ var cn=axC.getPointAt(b+gap/2); nodes.push(cn); var ring=mesh(new THREE.TorusGeometry(0.04,0.012,8,24),NDM,[cn.x,cn.y,cn.z]); ring.rotation.y=Math.PI/2; put('hw_node','neuron','n',ring,{pri:3}); }
@@ -8137,7 +8152,7 @@ function buildHW(){
       var x=cx+s*rx*r*Math.cos(th), y=cy+ry*r*Math.sin(th)*(Math.sin(th)<0?0.72:1);
       if(s*x<0.04+inset*0.6) x=s*(0.04+inset*0.6); pts.push(new THREE.Vector2(x,y)); }
     return pts; }
-  function extrude(shape,depth,mat,ro){ var g=new THREE.ExtrudeGeometry(shape,{depth:depth,bevelEnabled:false}); g.translate(0,0,-depth/2); var m=new THREE.Mesh(g,mat); if(ro) m.renderOrder=ro; return m; }
+  function extrude(shape,depth,mat,ro ){ var g=new THREE.ExtrudeGeometry(shape,{depth:depth,bevelEnabled:false}); g.translate(0,0,-depth/2); var m=new THREE.Mesh(g,mat); if(ro) m.renderOrder=ro; return m; }
   function ell(cx,cy,rx,ry,rot){ var sh=new THREE.Shape(); sh.absellipse(cx,cy,rx,ry,0,Math.PI*2,false,rot||0); return sh; }
   var GREY=tmat('#b06f6a',{roughness:0.8}), WHITE=tmat('#f4ecdf',{roughness:0.6}), DEEP=tmat('#8f7ad8',{roughness:0.55}), CSF=tmat('#5aa9e6',{roughness:0.3,emissive:'#1d4e89',emissiveIntensity:0.2});
   [1,-1].forEach(function(s){
@@ -8145,7 +8160,7 @@ function buildHW(){
     hreg('hw_grey',extrude(outer,0.14,GREY),'matter',{pri:2});
     hreg('hw_white',extrude(new THREE.Shape(outline(s,0.11)),0.14,WHITE),'matter',{pri:2});
     hreg('hw_matter',extrude(ell(s*0.15,0.33,0.085,0.045,s*-0.35),0.165,CSF),'matter',{pri:2,nopick:true});       // lateral ventricle
-    [[0.2,0.37,0.055,0.045],[0.31,0.1,0.065,0.14],[0.235,0.08,0.04,0.09],[0.13,0.12,0.1,0.1]].forEach(function(e){ hreg('hw_deep',extrude(ell(s*e[0],e[1],e[2],e[3],0),0.16,DEEP),'matter',{pri:3}); });
+    [[0.2,0.37,0.055,0.045],[0.31,0.1,0.065,0.14],[0.235,0.08,0.04,0.09],[0.13,0.12,0.1,0.1]].forEach(function(e     ){ hreg('hw_deep',extrude(ell(s*e[0],e[1],e[2],e[3],0),0.16,DEEP),'matter',{pri:3}); });
   });
   (function(){ var cc=new THREE.Shape(); cc.moveTo(-0.3,0.43); cc.quadraticCurveTo(0,0.47,0.3,0.43); cc.lineTo(0.3,0.5); cc.quadraticCurveTo(0,0.55,-0.3,0.5); cc.closePath(); hreg('hw_white',extrude(cc,0.15,WHITE),'matter',{pri:3}); })();
   hreg('hw_matter',extrude(ell(0,0.1,0.02,0.09,0),0.165,CSF),'matter',{pri:2,nopick:true});                                   // third ventricle
@@ -8211,7 +8226,7 @@ function buildHW(){
     put('hw_hubs','network','h'+n,mesh(new THREE.SphereGeometry(r,16,12),hubMats[n],V(p).toArray()),{pri:3,net:n});
     put('hw_hubs','network','r'+n,mesh(new THREE.SphereGeometry(r*1.6,16,12),tmat(NETC[n],{transparent:true,opacity:0.18,depthWrite:false}),V(p).toArray()),{pri:3,net:n,nopick:true,ro:8}); });
   // long links run inside the brain, through the white matter
-  function arc(a,b,col,key,net,r,step,spd){ var A=V(a), B=V(b), M=A.clone().lerp(B,0.5), d=M.clone().sub(BRAIN_C), L=A.distanceTo(B); M.sub(d.normalize().multiplyScalar(Math.min(0.35,0.12+0.18*L)));
+  function arc(a,b,col,key,net,r,step ,spd ){ var A=V(a), B=V(b), M=A.clone().lerp(B,0.5), d=M.clone().sub(BRAIN_C), L=A.distanceTo(B); M.sub(d.normalize().multiplyScalar(Math.min(0.35,0.12+0.18*L)));
     put('hw_arcs','network',key,pulseMesh([A,M,B],r||0.012,col,step||0.18,spd||0.9),{kind:'path',pri:2,net:net}); }
   [1,-1].forEach(function(s){
     Object.keys(WITHIN).forEach(function(n){ WITHIN[n].forEach(function(e){ arc(HUB[e[0]+s],HUB[e[1]+s],NETC[n],'w'+n,n,0.013); }); });
@@ -8222,7 +8237,7 @@ function buildHW(){
   put('hw_arcs','network','th',pulseMesh([HUB['thal1'],[0,0.1,-0.05],HUB['thal-1']],0.012,NETC.thal,0.14,0.9),{kind:'path',pri:2,net:'thal'});
   // the small-world layer: many short local links on the cortex
   var LOCM=tmat('#8fa3c8',{transparent:true,opacity:0.55,roughness:0.6}), locs=[];
-  for(var li=0;li<110;li++){ var s=li%2?1:-1, dz=rr(-1,1), dy=rr(-0.7,1), dx=rr(0.15,1); var q=sp([dx,dy,dz],s); if(q.y<-0.45 && q.z<-0.3) continue; locs.push(q); put('hw_connectome','network','ln',mesh(new THREE.SphereGeometry(0.014,6,5),LOCM,q.toArray()),{pri:1,nopick:true,net:'local'}); }
+  for(var li=0;li<110;li++){ var s=li%2?1:-1, dz=rr(-1,1), dy=rr(-0.7,1), dx=rr(0.15,1); var lq=sp([dx,dy,dz],s); if(lq.y<-0.45 && lq.z<-0.3) continue; locs.push(lq); put('hw_connectome','network','ln',mesh(new THREE.SphereGeometry(0.014,6,5),LOCM,lq.toArray()),{pri:1,nopick:true,net:'local'}); }
   locs.forEach(function(q,i){ var near=locs.map(function(o,j){ return [q.distanceTo(o),j]; }).filter(function(d){ return d[1]!==i && d[0]<0.42; }).sort(function(a,b){ return a[0]-b[0]; }).slice(0,2);
     near.forEach(function(d){ if(d[1]<i) return; var o=locs[d[1]], m=q.clone().lerp(o,0.5), out=m.clone().sub(BRAIN_C).normalize().multiplyScalar(0.025); m.add(out); put('hw_connectome','network','ll',tube([q,m,o],0.004,LOCM,5),{pri:1,nopick:true,net:'local'}); }); });
   flush();
@@ -8266,7 +8281,7 @@ function applyHWColors(){
     });
   });
 }
-function setHView(v,keep){
+function setHView(v,keep ){
   if(v===hView) return;
   hView=v;
   [['#hvNeu','neuron'],['#hvDen','dendrites'],['#hvMat','matter'],['#hvNet','network']].forEach(function(b){ var on=b[1]===v; $(b[0]).classList.toggle('on',on); $(b[0]).setAttribute('aria-selected',on?'true':'false'); });
@@ -8396,7 +8411,7 @@ var SL={
 var SL_VERSE={sl_night:['“I laid me down and slept; I awaked; for the LORD sustained me.”','Psalm 3:5 (KJV)'],
  sl_switch:['“It is vain for you to rise up early, to sit up late, to eat the bread of sorrows: for so he giveth his beloved sleep.”','Psalm 127:2 (KJV)']};
 // a typical adult night: stage and start minute (ends at 480)
-var SL_NIGHT=[['W',0],['N1',12],['N2',17],['N3',35],['N2',75],['REM',82],['N2',92],['N3',112],['N2',145],['REM',160],['N1',180],['N2',183],['N3',215],['N2',228],['REM',250],['W',275],['N1',277],['N2',281],['REM',330],['N2',360],['REM',395],['N1',425],['N2',428],['W',465]];
+var SL_NIGHT       =[['W',0],['N1',12],['N2',17],['N3',35],['N2',75],['REM',82],['N2',92],['N3',112],['N2',145],['REM',160],['N1',180],['N2',183],['N3',215],['N2',228],['REM',250],['W',275],['N1',277],['N2',281],['REM',330],['N2',360],['REM',395],['N1',425],['N2',428],['W',465]];
 var SL_STAGE_ID={W:'sl_wake',N1:'sl_n1',N2:'sl_n2',N3:'sl_n3',REM:'sl_rem'}, SL_JUMP={sl_wake:5,sl_n1:14,sl_n2:25,sl_n3:50,sl_rem:340};
 var SL_INFO={W:{name:'Awake',wave:'Beta and alpha waves',muscle:'Normal tone',eyes:'Blinks and quick glances'},
  N1:{name:'N1: falling asleep',wave:'Theta waves, 4–7 Hz',muscle:'Relaxing',eyes:'Slow rolling'},
@@ -8405,7 +8420,7 @@ var SL_INFO={W:{name:'Awake',wave:'Beta and alpha waves',muscle:'Normal tone',ey
  REM:{name:'REM: dreaming',wave:'Fast, small waves and sawtooth waves',muscle:'Paralyzed',eyes:'Rapid movements'}};
 // relative activity of each brain region in each stage (0 to 1), from brain-imaging studies
 var SL_ACT=(function(){
-  var base={W:0.72,N1:0.58,N2:0.45,N3:0.24,REM:0.62}, a={};
+  var base={W:0.72,N1:0.58,N2:0.45,N3:0.24,REM:0.62}, a                     ={};
   ['W','N1','N2','N3','REM'].forEach(function(st){ a[st]={}; });
   function set(ids,vals){ ids.forEach(function(id){ ['W','N1','N2','N3','REM'].forEach(function(st,i){ a[st][id]=vals[i]; }); }); }
   set(['prefrontal'],[0.85,0.6,0.42,0.18,0.3]); set(['premotor','motor'],[0.7,0.55,0.42,0.22,0.62]); set(['sensory','parietal'],[0.72,0.55,0.42,0.22,0.45]);
@@ -8420,7 +8435,7 @@ var SL_IDS=REGIONS.filter(function(r){ return r.mode==='sleep'; }).map(function(
 var SL_OVER={cycle:'sl_night',circuits:'sl_switch'}, SL_OVERS=['sl_night','sl_switch'];
 var PRIORITY_SL=SL_IDS.filter(function(id){ return SL_OVERS.indexOf(id)<0; }).concat(SL_OVERS);
 var slv='cycle', slBuilt=false, slG=new THREE.Group(), slPick=[], slPaths=[], slStn=[], slStageStn=[], slAnch={}, slXrayBefore=false;
-var slSigWas=null, slMoving=true, slColDirty=true, slEegKey='', slHypKey='', slT=5, slPlaying=false, slDay=true, slStage='W', slAct={}, slColT=0, slEegT=17.5, slLastTxt='', slbar=$('#slbar');
+var slSigWas=null, slMoving=true, slColDirty=true, slEegKey='', slHypKey='', slT=5, slPlaying=false, slDay=true, slStage='W', slAct                     ={}, slColT=0, slEegT=17.5, slLastTxt='', slbar=$('#slbar');
 slG.visible=false; scene.add(slG);
 function isSL(id){ return !!(id && R[id] && R[id].mode==='sleep'); }
 function slSel(){ return (isSL(selected) && SL_OVERS.indexOf(selected)<0)?selected:null; }
@@ -8443,8 +8458,8 @@ function buildSleep(){
       if(L.length>1){ var mat=first.material, tex=null; if(first.userData.tex){ tex=pulseTex.clone(); tex.needsUpdate=true; tex.wrapS=THREE.RepeatWrapping; mat=mat.clone(); mat.emissiveMap=tex; }
         m=new THREE.Mesh(mergeMeshes(L),mat); m.userData.tex=tex; m.userData.spd=first.userData.spd||0.8; L.forEach(function(o){ o.geometry.dispose(); }); }
       sreg(b.id,m,b.o); }); buckets={}; order=[]; }
-  function ball(p,r,c,glow){ var m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),tmat(c,{emissive:c,emissiveIntensity:glow==null?0.45:glow})); m.position.set(p[0],p[1],p[2]); return m; }
-  function pulse(pts,r,col,step,spd){ var c=new THREE.CatmullRomCurve3(pts.map(V),false,'centripetal'), L=c.getLength(), tex=pulseTex.clone(); tex.needsUpdate=true; tex.wrapS=THREE.RepeatWrapping;
+  function ball(p,r,c,glow ){ var m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),tmat(c,{emissive:c,emissiveIntensity:glow==null?0.45:glow})); m.position.set(p[0],p[1],p[2]); return m; }
+  function pulse(pts,r,col,step,spd ){ var c=new THREE.CatmullRomCurve3(pts.map(V),false,'centripetal'), L=c.getLength(), tex=pulseTex.clone(); tex.needsUpdate=true; tex.wrapS=THREE.RepeatWrapping;
     tex.repeat.set(Math.max(1,Math.round(L/(step||0.14))),1); tex.offset.x=rnd();
     var m=new THREE.Mesh(new THREE.TubeGeometry(c,Math.max(12,Math.round(L*60)),r||0.01,7,false),tmat(col,{emissive:col,emissiveMap:tex}));
     m.userData.tex=tex; m.userData.spd=spd||0.8; return m; }
@@ -8506,7 +8521,7 @@ function buildSleep(){
     put('sl_adeno',ai%4===0?'a2':'a1',ball(p,0.012,R.sl_adeno.color,0.5),{phase:ai%4===0?'both':'day'}); }
   flush();
   // label points and stations
-  function A(id,p,n){ slAnch[id]={p:V(p),n:n?V(n).normalize():null}; }
+  function A(id,p,n ){ slAnch[id]={p:V(p),n:n?V(n).normalize():null}; }
   A('sl_scn',[0.03,-0.21,0.29]); A('sl_pineal',[0.02,0.03,-0.26]); A('sl_vlpo',VLPO(1)); A('sl_orexin',OX(1)); A('sl_arousal',(function(){ var a=LC(1), b=TMN(1); return [(a[0]+b[0])/2,(a[1]+b[1])/2+0.06,(a[2]+b[2])/2]; })()); A('sl_remsw',SLD(-1));
   A('sl_thal',[0.15,0.24,-0.05]); A('sl_adeno',[0.2,-0.02,0.32]); A('sl_glymph',surfacePoint(lat(-0.15,0.1),1,0.04),lat(-0.15,0.1)); A('sl_memory',HIP(1)); A('sl_switch',[0,-0.1,0.2]);
   stations('sl_scn',[['Light from the eyes',[0.1,-0.25,0.38]],['Optic chiasm',[0,-0.25,0.3]],['SCN: master clock',SCN(1)]]);
@@ -8535,7 +8550,7 @@ function slLabelOK(id){
   var s=slSel(); if(s) return s===id;
   return SL_OVERS.indexOf(id)<0 || selected===id;
 }
-var SL_HEAT=[[0,'#23306e'],[0.25,'#3a6ff0'],[0.45,'#2ec4b6'],[0.65,'#ffd166'],[0.85,'#ff8c42'],[1,'#ef476f']].map(function(a){ return [a[0],hexArr(a[1])]; });
+var SL_HEAT       =[[0,'#23306e'],[0.25,'#3a6ff0'],[0.45,'#2ec4b6'],[0.65,'#ffd166'],[0.85,'#ff8c42'],[1,'#ef476f']].map(function(a){ return [a[0],hexArr(a[1])]; });
 function slHeat(v){ v=clamp(v,0,1); for(var i=1;i<SL_HEAT.length;i++){ if(v<=SL_HEAT[i][0]){ var a=SL_HEAT[i-1],b=SL_HEAT[i]; return mix(a[1],b[1],(v-a[0])/(b[0]-a[0])); } } return SL_HEAT[SL_HEAT.length-1][1]; }
 var SL_FRONT={prefrontal:0.8,premotor:0.4,broca:0.45,motor:0.15,sensory:-0.05,parietal:-0.35,wernicke:-0.3,temporal:0.1,auditory:0.05,occipital:-0.85};
 function applySleepColors(){
@@ -8561,7 +8576,7 @@ function applySleepColors(){
     m.material.color.setRGB(c[0],c[1],c[2]); var k=on?(u.kind==='path'?0.85:0.5):0.05; m.material.emissive.setRGB(c[0]*k,c[1]*k,c[2]*k);
     m.material.opacity=on?u.op0:u.op0*(u.kind==='path'?0.12:0.25); m.material.depthWrite=on && u.op0>=1; u.on=on; }); });
 }
-function slSetTime(t,keepPlay){
+function slSetTime(t,keepPlay ){
   slT=clamp(t,0,480); if(!keepPlay){ slPlaying=false; slSetPlayIcon(); }
   var st=slStageAt(slT);
   if(st!==slStage){ slStage=st; if(mode==='sleep' && slv==='cycle' && isSL(selected) && R[selected].stage && selected!==SL_STAGE_ID[st]){ selected=SL_STAGE_ID[st]; fillPanel(R[selected]); refreshUI(); } }
@@ -8629,7 +8644,7 @@ function slFrame(dt){
 }
 function applySleepVis(){ if(!slBuilt) return; slG.visible=(mode==='sleep' && slv==='circuits'); }
 function updateSleepStations(taken){
-  var lists=[[slStn,function(st){ return mode==='sleep' && slv==='circuits' && st.id===selected; }],[slStageStn,function(st){ return mode==='sleep' && slv==='cycle' && st.stage===slStage; }]];
+  var lists       =[[slStn,function(st){ return mode==='sleep' && slv==='circuits' && st.id===selected; }],[slStageStn,function(st){ return mode==='sleep' && slv==='cycle' && st.stage===slStage; }]];
   lists.forEach(function(L){ L[0].forEach(function(st){
     if(!showLabels || !L[1](st)){ setLbl(st.el,false); return; }
     if(st.n){ tmpD.copy(camera.position).sub(st.p).normalize(); if(st.n.dot(tmpD)<0.1){ setLbl(st.el,false); return; } }
@@ -8643,7 +8658,7 @@ function slPickAt(){
   if(slv==='cycle'){ var hits=rc.intersectObjects(pickables.filter(function(m){ return m.visible; }),false); return hits.length?SL_STAGE_ID[slStage]:null; }
   var h=rc.intersectObjects(slPick.filter(function(m){ return m.visible; }),false); return h.length?h[0].object.userData.region:null;
 }
-function setSlView(v,keep){
+function setSlView(v,keep ){
   if(v===slv) return; slv=v;
   [['#slvCyc','cycle'],['#slvCir','circuits']].forEach(function(b){ var on=b[1]===v; $(b[0]).classList.toggle('on',on); $(b[0]).setAttribute('aria-selected',on?'true':'false'); });
   app.classList.toggle('slv-cycle',v==='cycle'); app.classList.toggle('slv-circuits',v==='circuits');
@@ -9081,7 +9096,7 @@ var CS_ST_SUB={wake:'Brainstem on, cortex richly connected',lis:'Fully aware, bu
  uws:'Eyes open, but no signs of awareness',nrem:'Cortex active, but experience fades',anes:'Switched off by medicine, reversibly',coma:'Cannot be woken; eyes closed'};
 // relative activity of brain regions in each state (0 to 1), simplified from imaging studies
 var CS_ACT=(function(){
-  var K=['wake','lis','rem','mcs','uws','nrem','anes','coma'], a={}, base={wake:0.72,lis:0.7,rem:0.6,mcs:0.42,uws:0.24,nrem:0.25,anes:0.16,coma:0.1};
+  var K=['wake','lis','rem','mcs','uws','nrem','anes','coma'], a                     ={}, base={wake:0.72,lis:0.7,rem:0.6,mcs:0.42,uws:0.24,nrem:0.25,anes:0.16,coma:0.1};
   K.forEach(function(k){ a[k]={}; });
   function set(ids,v){ ids.forEach(function(id){ K.forEach(function(k,i){ a[k][id]=v[i]; }); }); }
   //               wake  lis   rem   mcs   uws   nrem  anes  coma
@@ -9114,13 +9129,13 @@ var CS_ML={mol:['cs_lvmol','Molecules and synapses','Chemical messengers pass si
 var CS_OR={pow:['cs_power','The power switch','Brainstem and thalamus switch the cortex on.'],con:['cs_content','The contents','Cortex areas for color, motion, faces, sound, touch.'],self:['cs_self','The self','Areas that make experience feel like your own.']};
 var PRIORITY_CS=CS_IDS.filter(function(id){ return CS_OVERS.indexOf(id)<0; }).concat(CS_OVERS);
 // a moment of awareness: what the bar says at each point of the trial (ms)
-var CS_PHASE=[[0,'Light from the word reaches the eyes','The retina turns it into nerve signals'],[25,'Signals travel to the thalamus','The optic nerves carry them to the LGN relay'],
+var CS_PHASE       =[[0,'Light from the word reaches the eyes','The retina turns it into nerve signals'],[25,'Signals travel to the thalamus','The optic nerves carry them to the LGN relay'],
  [55,'Primary visual cortex responds','Edges and lines are detected at the back of the brain'],[100,'The first sweep climbs the visual areas','Shapes and letters are picked out (P1 and N1 waves)'],
  [170,'Recurrent loops bind the features','Higher areas talk back to lower ones'],[280,'@','@'],[460,'@','@']];
 var CS_PHASE_SEEN={280:['Ignition! The word is shared brain-wide','Frontal and parietal hubs light up (P3b wave)'],460:['The word “LIGHT” is in awareness','You could now say it, remember it and act on it']};
 var CS_PHASE_UNSEEN={280:['No ignition: the mask won the race','The activity stays local at the back of the brain'],460:['The word was not seen','Yet it was processed, and can still nudge later responses']};
 var csv='states', csBuilt=false, csG=new THREE.Group(), csPick=[], csPaths=[], csMeshes=[], csStn=[], csStStn=[], csPhStn=[], csAnch={}, csXrayBefore=false;
-var csState='wake', csAct={}, csMoving=true, csColDirty=true, csColT=0, csSigWas=null, csZapT=-1, csRipple=null, csZapTarget=null, csCard=null, csCardTex={};
+var csState='wake', csAct={}, csMoving=true, csColDirty=true, csColT=0, csSigWas=null, csZapT=-1, csRipple=null, csZapTarget=null, csCard=null, csCardTex                     ={};
 var csT=0, csPlaying=false, csSeen=true, csWaveKey='', csMapKey='', csMoTxt='', csCardKey='';
 var csOr='pow', csOrStn=[], csMl='mol', csMlStn=[], csNwKey='', csIn=true, csSw=1, csSwFrom=1, csSwP=1, csSal=0, csbar=$('#csbar');
 csG.visible=false; scene.add(csG);
@@ -9133,7 +9148,7 @@ function buildMind(){
   var rnd=(function(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; })(1949);
   function rr(a,b){ return a+(b-a)*rnd(); }
   function S(t,ax,az){ var c=stemCurve.getPointAt(t), r=0.12*stemTaper(t); return [c.x+ax*r,c.y,c.z+az*r]; }
-  function sp(d,s,l){ return surfacePoint(d,s,l==null?-0.02:l); }
+  function sp(d,s,l ){ return surfacePoint(d,s,l==null?-0.02:l); }
   function tmat(c,o){ return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.4,metalness:0,transparent:true},o||{})); }
   function creg(id,m,o){ o=o||{};
     m.userData={region:id,mind:true,lv:o.lv||R[id].lv,kind:o.kind||'part',role:o.role||null,env:o.env||null,cond:o.cond||'both',uamp:o.uamp==null?1:o.uamp,floor:o.floor!=null?o.floor:(o.kind==='path'?0.04:0.15),net:o.net||null,st:o.st||null,
@@ -9147,7 +9162,7 @@ function buildMind(){
         m=new THREE.Mesh(mergeMeshes(L),mat); m.userData.tex=tex; m.userData.spd=first.userData.spd||0.8; L.forEach(function(o){ o.geometry.dispose(); }); }
       creg(b.id,m,b.o); }); buckets={}; order=[]; }
   function ball(p,r,c,glow){ var m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),tmat(c,{emissive:c,emissiveIntensity:glow==null?0.45:glow})); m.position.copy(V(p)); return m; }
-  function pulse(pts,r,col,step,spd){ var c=new THREE.CatmullRomCurve3(pts.map(V),false,'centripetal'), L=c.getLength(), tex=pulseTex.clone(); tex.needsUpdate=true; tex.wrapS=THREE.RepeatWrapping;
+  function pulse(pts,r,col,step,spd ){ var c=new THREE.CatmullRomCurve3(pts.map(V),false,'centripetal'), L=c.getLength(), tex=pulseTex.clone(); tex.needsUpdate=true; tex.wrapS=THREE.RepeatWrapping;
     tex.repeat.set(Math.max(1,Math.round(L/(step||0.14))),1); tex.offset.x=rnd();
     var m=new THREE.Mesh(new THREE.TubeGeometry(c,Math.max(12,Math.round(L*60)),r||0.01,7,false),tmat(col,{emissive:col,emissiveMap:tex}));
     m.userData.tex=tex; m.userData.spd=spd||0.8; return m; }
@@ -9251,7 +9266,7 @@ function buildMind(){
     put(NID[n],'g'+n,ball(f(s),r*1.7,NC[n],0.4),{lv:'networks',net:n,op:0.18,nopick:true,ro:8}); }); }); });
   put('cs_dan','hv',ball(TPJ,0.04,NC.dan,0.6),{lv:'networks',net:'dan'}); put('cs_dan','hv',ball(IFG,0.04,NC.dan,0.6),{lv:'networks',net:'dan'});
   [1,-1].forEach(function(s){
-    [[MPFC,PCC],[PCC,ANG],[PCC,HIP],[ANG,LTC],[MPFC,LTC],[MPFC,ANG]].forEach(function(e){ put('cs_dmn','l',arc(e[0](s),e[1](s),0.012,NC.dmn,0.12,1),{kind:'path',lv:'networks',net:'dmn'}); });
+    [[MPFC,PCC],[PCC,ANG],[PCC,HIP],[ANG,LTC],[MPFC,LTC],[MPFC,ANG]].forEach(function(e     ){ put('cs_dmn','l',arc(e[0](s),e[1](s),0.012,NC.dmn,0.12,1),{kind:'path',lv:'networks',net:'dmn'}); });
     put('cs_cen','l',arc(DLPFC(s),PPC(s),0.013,NC.cen,0.12,1),{kind:'path',lv:'networks',net:'cen'});
     put('cs_dan','l',arc(FEF(s),IPS(s),0.012,NC.dan,0.12,1),{kind:'path',lv:'networks',net:'dan'});
     put('cs_sal','l',arc(AINS(s),DACC(s),0.012,NC.sal,0.12,1),{kind:'path',lv:'networks',net:'sal'});
@@ -9269,7 +9284,7 @@ function buildMind(){
   var SC=function(s){ return S(0.03,s*0.4,-0.95); }, MT=function(s){ return sp([0.82,-0.05,-0.6],s); }, AMY=function(s){ return [s*0.28,-0.2,0.06]; };
   var SMA=function(s){ return sp([0.1,1,0.12],s,-0.03); }, PPA=function(s){ return [s*0.26,-0.28,-0.4]; }, AUD=cxp('auditory');
   var BLC=R.cs_blind.color, SPC=R.cs_split.color, TEN='#ffd166', HOM='#4cc9f0';
-  function xo(o){ return Object.assign({role:'extra'},o||{}); }
+  function xo(o ){ return Object.assign({role:'extra'},o||{}); }
   // blindsight: a damaged right V1, and the side route through the midbrain and thalamus
   var les3=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),tmat(RD,{emissive:RD,emissiveIntensity:0.6,opacity:0.6,depthWrite:false})); les3.position.copy(V(V1(-1))); les3.scale.set(0.1,0.12,0.06);
   put('cs_blind','les',les3,xo({lv:'moment',op:0.6,ro:6}));
@@ -9317,7 +9332,7 @@ function buildMind(){
   // self: body inside (insula), body ownership (premotor), being in the body (TPJ), the story (midline)
   [AINS(1),AINS(-1),CX.pm(1),TPJ,MPFC(1),PCC(1)].forEach(function(p){ put('cs_self','n',ball(p,0.042,SLF,0.65),oo({net:'self'})); });
   put('cs_self','g',ball(TPJ,0.085,SLF,0.4),oo({net:'self',op:0.18,nopick:true,ro:8}));
-  [[MPFC(1),PCC(1)],[AINS(1),CX.pm(1)],[AINS(-1),TPJ],[PCC(1),TPJ]].forEach(function(e){ put('cs_self','p',arc(e[0],e[1],0.009,SLF,0.12,1),oo({kind:'path',net:'self'})); });
+  [[MPFC(1),PCC(1)],[AINS(1),CX.pm(1)],[AINS(-1),TPJ],[PCC(1),TPJ]].forEach(function(e     ){ put('cs_self','p',arc(e[0],e[1],0.009,SLF,0.12,1),oo({kind:'path',net:'self'})); });
   // binding: loops from the thalamus to each content area, and across the corpus callosum
   put('cs_unity','t',ball(THAL(1),0.05,UNI,0.7),xo({lv:'origin'})); put('cs_unity','t',ball(THAL(-1),0.05,UNI,0.7),xo({lv:'origin'}));
   CON.forEach(function(c){ put('cs_unity','p',arc(V(c[0]).x<0?THAL(-1):THAL(1),c[0],0.009,UNI,0.1,1.4),xo({kind:'path',lv:'origin'})); put('cs_unity','n',ball(c[0],0.036,c[1],0.6),xo({lv:'origin'})); });
@@ -9327,14 +9342,14 @@ function buildMind(){
   [1,-1].forEach(function(s){ put('cs_will','s',ball(SMA(s),0.045,WIL,0.7),xo({lv:'origin'})); put('cs_will','s',ball(PSMA(s),0.038,WIL,0.6),xo({lv:'origin'})); });
   put('cs_will','g',ball(SMA(1),0.09,WIL,0.4),xo({lv:'origin',op:0.18,nopick:true,ro:8}));
   [DLPFC(1),PPC(1),M1].forEach(function(p){ put('cs_will','n',ball(p,0.04,WIL,0.6),xo({lv:'origin'})); });
-  [[DLPFC(1),PSMA(1)],[PSMA(1),SMA(1)],[SMA(1),M1],[PPC(1),SMA(1)]].forEach(function(e){ put('cs_will','p',arc(e[0],e[1],0.01,WIL,0.1,1.3),xo({kind:'path',lv:'origin'})); });
+  [[DLPFC(1),PSMA(1)],[PSMA(1),SMA(1)],[SMA(1),M1],[PPC(1),SMA(1)]].forEach(function(e     ){ put('cs_will','p',arc(e[0],e[1],0.01,WIL,0.1,1.3),xo({kind:'path',lv:'origin'})); });
   // the seat: places proposed over the centuries
   put('cs_seat','pin',ball(PIN,0.04,SEA,0.8),xo({lv:'origin'})); put('cs_seat','g',ball(PIN,0.09,SEA,0.4),xo({lv:'origin',op:0.2,nopick:true,ro:8}));
   put('cs_seat','core',ball(S(0.12,0,-0.2),0.05,SEA,0.6),xo({lv:'origin'})); put('cs_seat','core',ball(THAL(-1),0.045,SEA,0.6),xo({lv:'origin'}));
   put('cs_seat','hz',ball(CX.pa(1),0.05,HZ,0.6),xo({lv:'origin'})); put('cs_seat','hz',ball(CX.oc(1),0.05,HZ,0.6),xo({lv:'origin'})); put('cs_seat','fr',ball(CX.pf(1),0.05,GO,0.6),xo({lv:'origin'}));
   // the hard problem: every correlate can be mapped
   [V4(1),MT(1),AUD,S1,AINS(-1),PCC(1),DLPFC(1),CM(1),FFA].forEach(function(p){ put('cs_hard','n',ball(p,0.032,HRD,0.6),xo({lv:'origin'})); });
-  [[V4(1),DLPFC(1)],[AUD,PCC(1)],[S1,CM(1)],[FFA,AINS(-1)]].forEach(function(e){ put('cs_hard','p',arc(e[0],e[1],0.007,HRD,0.12,0.9),xo({kind:'path',lv:'origin'})); });
+  [[V4(1),DLPFC(1)],[AUD,PCC(1)],[S1,CM(1)],[FFA,AINS(-1)]].forEach(function(e     ){ put('cs_hard','p',arc(e[0],e[1],0.007,HRD,0.12,0.9),xo({kind:'path',lv:'origin'})); });
   flush();
 
   /* ---------- how the mind works view */
@@ -9362,7 +9377,7 @@ function buildMind(){
   put('cs_lvcir','p',pulse([CX.pm(-1),[-0.1,0.0,0.05],PONS,CBN,[-0.1,0.02,-0.15],THAL(-1),CX.pm(-1)],0.011,ML.cir,0.1,1.2),mo({kind:'path',net:'cir'}));
   put('cs_lvcir','n',ball(CBN,0.04,ML.cir,0.6),mo({net:'cir'}));
   // level 4: long-range networks
-  [1,-1].forEach(function(s){ [[MPFC(s),PCC(s)],[DLPFC(s),PPC(s)],[AINS(s),DACC(s)],[FEF(s),IPS(s)],[PCC(s),ANG(s)]].forEach(function(e){ put('cs_lvnet','l',arc(e[0],e[1],0.011,ML.net,0.12,1),mo({kind:'path',net:'net'})); });
+  [1,-1].forEach(function(s){ [[MPFC(s),PCC(s)],[DLPFC(s),PPC(s)],[AINS(s),DACC(s)],[FEF(s),IPS(s)],[PCC(s),ANG(s)]].forEach(function(e     ){ put('cs_lvnet','l',arc(e[0],e[1],0.011,ML.net,0.12,1),mo({kind:'path',net:'net'})); });
     [MPFC(s),PCC(s),DLPFC(s),PPC(s),AINS(s),FEF(s)].forEach(function(p){ put('cs_lvnet','n',ball(p,0.03,ML.net,0.6),mo({net:'net'})); }); });
   [0.4,-0.1].forEach(function(u){ put('cs_lvnet','c',arc(sp(lat(u,0.6),1),sp(lat(u,0.6),-1),0.01,ML.net,0.12,1),mo({kind:'path',net:'net'})); });
   // principles, shown when selected
@@ -9550,7 +9565,7 @@ function csSetState(k){
   csDrawMap(); kick();
 }
 function csZap(){ if(!csBuilt) return; csZapT=0; csColDirty=true; kick(2500); }
-function csSetView(v,keep){
+function csSetView(v,keep ){
   if(v===csv) return; csv=v;
   [['#cvSt','states'],['#cvMo','moment'],['#cvNw','networks'],['#cvOr','origin'],['#cvMw','mindw']].forEach(function(b){ var on=b[1]===v; $(b[0]).classList.toggle('on',on); $(b[0]).setAttribute('aria-selected',on?'true':'false'); });
   app.classList.toggle('cv-states',v==='states'); app.classList.toggle('cv-moment',v==='moment'); app.classList.toggle('cv-networks',v==='networks'); app.classList.toggle('cv-origin',v==='origin'); app.classList.toggle('cv-mindw',v==='mindw');
@@ -9567,7 +9582,7 @@ function csSetOr(k){ if(!CS_OR[k]) return; csOr=k;
 function csSetMl(k){ if(!CS_ML[k]) return; csMl=k;
   CS_ML_K.forEach(function(x,i){ var b=$('#csL'+i), on=x===k; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false'); });
   $('#csMlT').textContent=(CS_ML_K.indexOf(k)+1)+'. '+CS_ML[k][1]; $('#csMlS').textContent=CS_ML[k][2]; csColDirty=true; kick(); }
-function csSetIn(v,instant){ csIn=v; $('#csIn').classList.toggle('on',v); $('#csOut').classList.toggle('on',!v); $('#csIn').setAttribute('aria-selected',v?'true':'false'); $('#csOut').setAttribute('aria-selected',v?'false':'true');
+function csSetIn(v,instant ){ csIn=v; $('#csIn').classList.toggle('on',v); $('#csOut').classList.toggle('on',!v); $('#csIn').setAttribute('aria-selected',v?'true':'false'); $('#csOut').setAttribute('aria-selected',v?'false':'true');
   $('#csNwT').textContent=v?'Looking inward: the default mode network':'Focusing outward: executive and attention networks';
   $('#csNwS').textContent=v?'Remembering, imagining and reflecting; task networks quiet down.':'Working on a task and attending to the world; the default mode network quiets.';
   csSwFrom=csSw; csSwP=(instant || !signalsOn)?1:0; if(csSwP>=1){ csSw=v?1:0; csSal=0; } csColDirty=true; kick(1800); }
@@ -9647,7 +9662,7 @@ function csBusy(){ return csv==='states'?(csMoving || csZapT>=0):(csv==='moment'
 function applyMindVis(){ if(!csBuilt) return; csG.visible=(mode==='mind'); if(csCard) csCard.visible=(mode==='mind' && csv==='moment'); }
 function updateMindStations(taken){
   var sel=csSel();
-  var lists=[[csStn,function(st){ return mode==='mind' && st.id===selected && R[st.id].lv===csv; }],
+  var lists       =[[csStn,function(st){ return mode==='mind' && st.id===selected && R[st.id].lv===csv; }],
     [csStStn,function(st){ return mode==='mind' && csv==='states' && !sel && st.st===csState; }],
     [csPhStn,function(st){ return mode==='mind' && csv==='moment' && !sel && (csT>0 || csPlaying) && csT>=st.a && csT<=st.b && (st.cond==='both' || (st.cond==='seen')===csSeen); }],
     [csOrStn,function(st){ return mode==='mind' && csv==='origin' && !sel && st.ly===csOr; }],
@@ -9837,7 +9852,7 @@ function cutBuild(){
   cutG=new THREE.Group(); cutG.visible=false; scene.add(cutG);
   brain.updateMatrixWorld(true);
   var capGeo=new THREE.PlaneGeometry(8,8), order=20;
-  function add(src,id,color,scale,side){
+  function add(src,id,color,scale,side ){
     var m=src.matrixWorld.clone();
     if(scale!==1){
       if(!src.geometry.boundingBox) src.geometry.computeBoundingBox();
@@ -9865,7 +9880,7 @@ function cutBuild(){
   deepMeshes.forEach(function(m){ add(m,m.userData.region,R[m.userData.region].color,1); });
   cutBox=new THREE.Box3(); cutParts.forEach(function(p){ for(var i=0;i<p.wp.length;i+=3) cutBox.expandByPoint(cutP.set(p.wp[i],p.wp[i+1],p.wp[i+2])); });
   cutBox.expandByScalar(0.01);
-  brain.traverse(function(o){ var mo=/** @type {any} */(o); if(mo.isMesh && mo.material && !Array.isArray(mo.material) && cutMats.indexOf(mo.material)<0) cutMats.push(mo.material); });
+  brain.traverse(function(o){ var mo=(o       ); if(mo.isMesh && mo.material && !Array.isArray(mo.material) && cutMats.indexOf(mo.material)<0) cutMats.push(mo.material); });
   cutMats.push(glowDark);
 }
 function cutUpdate(){
@@ -9891,7 +9906,7 @@ function cutAim(){
   if(cutFlip){ if(cutAx==='y') el=-1.15; else az+=Math.PI; }
   tgt.az=cur.az+wrap(az-cur.az); tgt.el=el; tgt.zoom=1; CENTER_T.copy(BRAIN_C); setSpin(false);
 }
-function setCut(on,keep){
+function setCut(on,keep ){
   if(on && mode!=='brain') return;
   if(on===cutOn) return;
   cutBuild(); cutOn=on;
@@ -9980,13 +9995,13 @@ Array.prototype.forEach.call(cutCard.querySelectorAll('.sc-dir button'),function
   var L=window.MeshBVHLib; if(!L || !L.MeshBVH || !L.acceleratedRaycast) return;
   var plain=THREE.Mesh.prototype.raycast, fast=L.acceleratedRaycast, MIN_TRIS=600;
   THREE.Mesh.prototype.raycast=function(ray,hits){
-    var g=/** @type {any} */(this.geometry), u=g && g.userData;
+    var g=(this.geometry       ), u=g && g.userData;
     if(!u || u.noBVH || Array.isArray(this.material)){ plain.call(this,ray,hits); return; }
     if(!u.bvh){
       var pos=g.attributes && g.attributes.position, tris=pos?(g.index?g.index.count:pos.count)/3:0;
       if(tris<MIN_TRIS || pos.isInterleavedBufferAttribute){ u.noBVH=true; plain.call(this,ray,hits); return; }
       try{ var cp=new THREE.BufferGeometry(); cp.setAttribute('position',pos); if(g.index) cp.setIndex(g.index.clone());
-        /** @type {any} */(cp).boundsTree=new L.MeshBVH(cp); u.bvh=cp; u.bvhPos=pos; }
+        (cp       ).boundsTree=new L.MeshBVH(cp); u.bvh=cp; u.bvhPos=pos; }
       catch(e){ u.noBVH=true; plain.call(this,ray,hits); return; }
     }
     // if the shape was rebuilt with new points, test it the ordinary way
@@ -10086,7 +10101,7 @@ canvas.addEventListener('wheel',function(e){
 // Safari: stop the page itself from zooming; a Mac trackpad pinch zooms the model instead
 var gScale=1;
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){
-  document.addEventListener(t,function(e){
+  document.addEventListener(t,function(e     ){ // Safari GestureEvent
     e.preventDefault();
     if(e.target!==canvas || pointers.size>0 || !e.scale) return;
     if(t==='gesturestart') gScale=1;
@@ -10190,14 +10205,14 @@ function olSetup(){
   olMask=new THREE.ShaderMaterial({side:THREE.DoubleSide,
     vertexShader:'#include <common>\n#include <clipping_planes_pars_vertex>\nvoid main(){\n#include <begin_vertex>\n#include <project_vertex>\n#include <clipping_planes_vertex>\n}',
     fragmentShader:'#include <clipping_planes_pars_fragment>\nvoid main(){\n#include <clipping_planes_fragment>\ngl_FragColor=vec4(0.0,0.0,1.0,1.0);\n}'});
-  /** @type {any} */(olMask).clipping=true;
+  (olMask       ).clipping=true;
 }
 function olShown(o){ for(var x=o; x; x=x.parent){ if(!x.visible) return false; } return true; }
 function olMeshes(){
   olList.length=0;
   var r=selected && R[selected]; if(!r || r.kind==='cortex' || r.kind==='bpath' || r.kind==='cnerve') return olList; // a pathway's own glow is its highlight
   var ids=(r.kind==='section' && SECTION_MEMBERS[r.id])?SECTION_MEMBERS[r.id]:[r.id];
-  ids.forEach(function(id){ var q=R[id]; if(q && q.meshes) q.meshes.forEach(function(m){ var mm=/** @type {any} */(m); if(mm.isMesh && !Array.isArray(mm.material) && olShown(mm)) olList.push(mm); }); });
+  ids.forEach(function(id){ var q=R[id]; if(q && q.meshes) q.meshes.forEach(function(m){ var mm=(m       ); if(mm.isMesh && !Array.isArray(mm.material) && olShown(mm)) olList.push(mm); }); });
   return olList;
 }
 function renderOutline(){
@@ -10232,11 +10247,11 @@ function renderOutline(){
     renderer.setClearColor(olOldC,oa); renderer.autoClear=ac; try{ renderer.setRenderTarget(null); }catch(e){}
   }
 }
-function kick(ms){ renderUntil=Math.max(renderUntil,performance.now()+(ms||900)); }
+function kick(ms ){ renderUntil=Math.max(renderUntil,performance.now()+(ms||900)); }
 ['pointerdown','pointermove','pointerup','wheel','keydown','click','input','change','touchstart'].forEach(function(t){ window.addEventListener(t,function(){ kick(); },{passive:true,capture:true}); });
 var PRIORITY=['prefrontal','parietal','occipital','temporal','cerebellum','motor','sensory','premotor','pons','medulla','midbrain','broca','wernicke','auditory','thalamus','hippocampus','amygdala','basal','snigra','callosum','hypothalamus','cingulate','insula','pituitary','dura','arachnoid','pia','mca','aca','veins','carotid','vertebral','willis','pca','cn_olf','cn_opt','cn_ocul','cn_troch','cn_trig','cn_abd','cn_fac','cn_vest','cn_glos','cn_vag','cn_acc','cn_hypo'];
 function lblX(el,x,y){ var hw=(el._w||(el._w=el.offsetWidth||0))/2+4; if(hw>4 && W>hw*2 && x>=0 && x<=W){ x=clamp(x,hw,W-hw); if(y<toolsB+14 && x+hw>toolsL && toolsL-hw>=hw) x=toolsL-hw; } return x; }
-function setLbl(el,on,x,y){
+function setLbl(el,on,x ,y ){
   if(on) x=lblX(el,x,y);
   if(on && (el._x==null || Math.abs(el._x-x)>0.4 || Math.abs(el._y-y)>0.4)){ el._x=x; el._y=y; el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) translate(-50%,-50%)'; }
   if(el._on!==on){ el._on=on; el.classList.toggle('on',on); if(el.tagName==='BUTTON') el.tabIndex=on?0:-1; }

@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Brain Explorer">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#d0daee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#070b1a" media="(prefers-color-scheme: dark)">
+<title>Brain Explorer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#f3f7fd; --bg2:#d0daee;
+  --ink:#13203a; --muted:#52627f;
+  --panel:rgba(255,255,255,.95); --line:rgba(19,32,58,.14);
+  --chip:rgba(255,255,255,.93); --accent:#2f66e8; --onaccent:#fff;
+  --soft:rgba(19,32,58,.06);
+  --head:"Bricolage Grotesque","Avenir Next","Trebuchet MS",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  box-sizing:border-box;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg1:#18274d; --bg2:#070b1a;
+    --ink:#eaf0ff; --muted:#a3b2d0;
+    --panel:rgba(14,22,43,.95); --line:rgba(255,255,255,.16);
+    --chip:rgba(21,31,58,.92); --accent:#7aa5ff; --onaccent:#0a1226;
+    --soft:rgba(255,255,255,.07);
+  }
+}
+:root[data-theme="dark"]{
+  --bg1:#18274d; --bg2:#070b1a;
+  --ink:#eaf0ff; --muted:#a3b2d0;
+  --panel:rgba(14,22,43,.95); --line:rgba(255,255,255,.16);
+  --chip:rgba(21,31,58,.92); --accent:#7aa5ff; --onaccent:#0a1226;
+  --soft:rgba(255,255,255,.07);
+}
+html{height:100%;background:var(--bg2);-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none;touch-action:manipulation}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;height:100%;overflow:hidden;color:var(--ink);font-family:var(--body);overscroll-behavior:none;
+  background:radial-gradient(ellipse at 50% 38%,var(--bg1) 0%,var(--bg2) 78%);
+  -webkit-tap-highlight-color:transparent;
+}
+button{font:inherit;color:inherit;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#app{position:fixed;inset:0;overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#c,#top,#tools,#labels,#layers,#slicer,#dbar,#slbar,#csbar,#zoom,#hint{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#c.panning{cursor:move}
+
+/* top bar */
+#top{position:absolute;top:0;left:0;right:0;z-index:6;pointer-events:none;padding:var(--sat) var(--sar) 0 var(--sal)}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 0}
+.brand h1{margin:0;font:700 21px/1.1 var(--head);letter-spacing:-.01em}
+.brand p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.icon-btn{pointer-events:auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--chip);
+  font:700 17px/1 var(--head);cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(8px)}
+.chip{flex:0 0 auto;scroll-snap-align:center;display:flex;align-items:center;gap:7px;min-height:38px;padding:0 13px 0 11px;
+  border-radius:999px;border:1.5px solid var(--line);background:var(--chip);cursor:pointer;font-size:14px;font-weight:600;
+  backdrop-filter:blur(8px);transition:box-shadow .15s,border-color .15s}
+.chip .dot{width:11px;height:11px;border-radius:50%;background:var(--c);flex:0 0 auto}
+.chip.sel{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
+.chip.deep{border-style:dashed}
+.sep{flex:0 0 auto;align-self:center;font-size:12.5px;color:var(--muted);padding:0 2px 0 6px;white-space:nowrap}
+
+/* tools */
+#tools{position:absolute;right:calc(12px + var(--sar));top:calc(var(--topui,100px) + 6px);z-index:6;display:flex;flex-direction:column;gap:8px;transition:right .3s ease;
+  max-height:calc(100% - var(--topui,100px) - 140px - var(--sab));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:6px;margin:-6px}
+#tools::-webkit-scrollbar{display:none}
+.tool{flex:0 0 auto}
+/* zoom buttons */
+#zoom{position:absolute;z-index:6;right:calc(12px + var(--sar));bottom:calc(16px + var(--sab));display:flex;flex-direction:column;border-radius:16px;overflow:hidden;
+  border:1px solid var(--line);background:var(--chip);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(6,11,28,.18);transition:right .3s ease,bottom .3s ease}
+#zoom button{width:48px;height:46px;border:0;background:none;font:700 24px/1 var(--head);cursor:pointer;display:grid;place-items:center}
+#zoom button+button{border-top:1px solid var(--line)}
+#zoom button:active{background:var(--soft)}
+#zoom svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.tool{width:58px;height:54px;border-radius:14px;border:1px solid var(--line);background:var(--chip);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;cursor:pointer;backdrop-filter:blur(8px)}
+.tool svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tool[aria-pressed="true"]{background:var(--accent);color:var(--onaccent);border-color:transparent}
+.tool.off{opacity:.45}
+[hidden]{display:none!important}
+.nerve-only{display:none!important}
+.mode-nerves .nerve-only{display:flex!important}
+.mode-nerves .brain-only{display:none!important}
+.modes{pointer-events:auto;display:inline-flex;gap:2px;margin:0;padding:3px;border-radius:999px;background:var(--chip);border:1px solid var(--line);backdrop-filter:blur(8px)}
+.mode{border:0;background:transparent;padding:8px 13px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer;color:var(--muted)}
+.mode.on{background:var(--accent);color:var(--onaccent)}
+.crumbs{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:13.5px;margin:10px 0 2px;color:var(--muted)}
+.crumbs button{border:0;background:none;padding:2px 0;color:var(--accent);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.crumbs b{color:var(--ink)}
+.kids{display:flex;flex-wrap:wrap;gap:8px}
+#top{z-index:9}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 14px 10px}
+.dd{position:relative;pointer-events:auto}
+.dd-btn{display:flex;align-items:center;gap:8px;min-height:40px;max-width:calc(100vw - 28px);padding:0 12px 0 13px;border-radius:999px;
+  border:1px solid var(--line);background:var(--chip);font-weight:700;font-size:14px;cursor:pointer;backdrop-filter:blur(8px)}
+.dd-btn .dot{width:11px;height:11px;border-radius:50%;background:var(--c,var(--muted));flex:0 0 auto;opacity:.45}
+.dd-btn.has .dot{opacity:1}
+.dd-btn.has{border-color:var(--c);box-shadow:0 0 0 1px var(--c)}
+#ddLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-count{min-width:22px;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:12px;text-align:center}
+.dd-count:empty{display:none}
+.dd-btn svg{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.dd-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.dd-menu{position:absolute;top:calc(100% + 6px);left:0;width:min(340px,calc(100vw - 28px));overflow-y:auto;overscroll-behavior:contain;
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(6,11,28,.35);padding:0 6px 6px;backdrop-filter:blur(14px)}
+.dd-search{position:sticky;top:0;z-index:1;padding:8px 2px 6px;background:var(--panel)}
+.dd-search input{width:100%;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:500 16px var(--body);outline:none}
+.dd-search input:focus{border-color:var(--accent)}
+.dd-clear{width:100%;min-height:38px;margin:2px 0 4px;border:0;border-radius:10px;background:var(--soft);font-weight:600;font-size:14px;cursor:pointer;color:var(--accent)}
+#chips{display:block}
+#chips .sep{display:block;padding:12px 10px 4px;font-size:12px;font-weight:700;color:var(--muted)}
+#chips .chip{display:flex;width:100%;min-height:42px;padding:0 10px;border:0;border-radius:10px;background:transparent;box-shadow:none;
+  backdrop-filter:none;font-size:15px;font-weight:600;text-align:left}
+#chips .chip:hover{background:var(--soft)}
+#chips .chip.deep::after{content:"X-ray";margin-left:auto;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:11px;font-weight:600}
+#chips .chip.sel{background:var(--soft);box-shadow:inset 3px 0 0 var(--c)}
+#chips .chip.sel::after{content:"\2713";margin-left:auto;padding:0;background:none;color:var(--accent);font-size:15px;font-weight:800}
+.nomatch{display:none!important}
+.senses-only{display:none!important}
+.mode-senses .sv.senses-only{display:inline-flex!important}
+.think-only{display:none!important}
+.mode-think .sv.think-only{display:inline-flex!important}
+.hw-only{display:none!important}
+.mode-hw .sv.hw-only{display:inline-flex!important}
+.sleep-only{display:none!important}
+.mode-sleep .sv.sleep-only{display:inline-flex!important}
+.mind-only{display:none!important}
+.mode-mind .sv.mind-only{display:inline-flex!important}
+#csMap{display:block;width:100%;height:100px;margin-top:6px;touch-action:none;cursor:pointer}
+#csWave{display:block;width:100%;height:86px;margin-top:4px;touch-action:none;cursor:pointer}
+.cv-states .cs-mo,.cv-states .cs-nw,.cv-moment .cs-st,.cv-moment .cs-nw,.cv-networks .cs-st,.cv-networks .cs-mo,.cs-or,.cv-origin .cs-st,.cv-origin .cs-mo,.cv-origin .cs-nw,.cs-mw,.cv-mindw .cs-st,.cv-mindw .cs-mo,.cv-mindw .cs-nw{display:none}
+.cv-mindw .cs-mw{display:block}
+.cs-mw .db-top{flex-wrap:wrap;row-gap:6px} .cs-mw .db-view{flex:1 0 100%;display:flex} .cs-mw .db-view button{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;overflow:hidden;text-overflow:ellipsis} .cs-mw .db-stage{flex:1 1 0}
+.cv-origin .cs-or{display:block}
+@media (max-width:560px){ .cs-or .db-top{flex-wrap:wrap;row-gap:4px} .cs-or .db-stage{order:3;flex:1 0 100%} .cs-or .db-stage span,.cs-mw .db-stage span{white-space:normal} .cs-nw .db-top{flex-wrap:wrap;row-gap:4px} .cs-nw .db-stage{order:3;flex:1 0 100%} }
+.cs-pci{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:12px;color:var(--muted)}
+.cs-pci b{color:var(--ink);font-weight:700;white-space:nowrap}
+.cs-track{position:relative;flex:1;height:8px;border-radius:99px;background:var(--soft);min-width:40px}
+.cs-track i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:var(--accent);transition:width .35s}
+.cs-pci .cs-track em{position:absolute;top:-3px;bottom:-3px;left:44.3%;width:2px;border-radius:1px;background:var(--ink);opacity:.55}
+.cs-zap{flex:0 0 auto;border:0;border-radius:999px;padding:8px 12px;background:var(--soft);color:var(--ink);font:700 13px var(--head);cursor:pointer}
+.cs-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.cs-note{font-size:11px;color:var(--muted)}
+.cs-see{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;align-items:center;margin-top:8px;font-size:12px;color:var(--muted)}
+.cs-see i{transition:none}
+#csDmnF{background:#ffc145} #csCenF{background:#4895ef}
+.cs-sal{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:11.5px;color:var(--muted)}
+.cs-sal::before{content:"";width:9px;height:9px;border-radius:50%;background:#ef476f;opacity:.3;transition:opacity .2s,transform .2s}
+.cs-sal.on{color:var(--ink);font-weight:700} .cs-sal.on::before{opacity:1;transform:scale(1.35)}
+.cs-nw .db-stage span{white-space:normal}
+#slHyp{display:block;width:100%;height:76px;margin-top:8px;touch-action:none;cursor:pointer}
+#slEEG{display:block;width:100%;height:42px;margin-top:2px}
+.sl-meters{display:flex;flex-wrap:wrap;gap:3px 14px;margin-top:4px;font-size:12px;color:var(--muted)}
+.sl-meters b{color:var(--ink);font-weight:700}
+.sl-heat{height:6px;border-radius:99px;margin-top:6px;background:linear-gradient(90deg,#23306e,#3a6ff0 25%,#2ec4b6 45%,#ffd166 65%,#ff8c42 85%,#ef476f)}
+.slv-cycle .sl-cir,.slv-circuits .sl-cyc{display:none}
+.bar-sl #hint{display:none}
+.sl-cir .db-stage span{white-space:normal}
+.mode-think.tv-cerebrum #bXray{display:flex!important}
+#pTree .facts{margin:12px 0 4px}
+.lobe{margin:16px 0 4px;padding:12px 14px;border-radius:14px;background:var(--soft);border-left:4px solid var(--lc)}
+.lobe>b{display:block;font:700 15px/1.2 var(--head)}
+.lobe>p{margin:5px 0 0;font-size:14.5px;line-height:1.5}
+.lobe .facts{margin:10px 0 6px}
+.lobe .facts div{background:var(--panel)}
+.lobe>small{display:block;margin:8px 0 6px;font-size:12.5px;color:var(--muted);font-weight:600}
+.label.stn{pointer-events:none!important;font-size:10.5px;font-weight:600;padding:2px 8px 2px 6px;box-shadow:0 1px 5px rgba(0,0,0,.18)}
+.label.stn .dot{width:6px;height:6px}
+.scroll ol.steps{margin:0;padding:0;list-style:none;counter-reset:st}
+.scroll ol.steps li{counter-increment:st;padding-left:28px}
+.scroll ol.steps li::before{content:counter(st);top:.05em;left:0;width:20px;height:20px;border-radius:50%;color:#0a1226;font:700 11.5px/20px var(--body);text-align:center}
+#pTree .verse{margin-top:18px}
+.cs-th{margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--soft);border-left:4px solid var(--c)}
+.cs-th b{display:block;font:700 15px/1.25 var(--head)}
+.cs-th small{display:block;margin-top:3px;font-size:12.5px;line-height:1.4;color:var(--muted)}
+.cs-th small strong{color:var(--ink)}
+.cs-th p{margin:5px 0 0;font-size:14px;line-height:1.45}
+.cs-terms{margin:4px 0 0}
+.cs-terms dt{margin-top:8px;font-weight:700;font-size:14px}
+.cs-terms dd{margin:2px 0 0;font-size:14px;line-height:1.45}
+.cs-myth{margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.cs-myth p{margin:0;font-size:14px;line-height:1.45}
+.cs-myth p+p{margin-top:5px}
+.cs-time{list-style:none;margin:6px 0 0 5px;padding:0 0 0 14px;border-left:2px solid var(--line)}
+.cs-time li{position:relative;margin:0 0 7px;font-size:14px;line-height:1.4}
+.cs-time li::before{content:"";position:absolute;left:-19px;top:.42em;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.cs-time b{margin-right:7px}
+.cs-fl{margin:6px 0 4px}
+.cs-fl-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.cs-fl-row .chip{min-height:36px;padding:0 12px}
+.cs-fl-row .chip[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.cs-fl-scr{display:grid;place-items:center;height:84px;margin:8px 0;border-radius:12px;background:#0b1020;color:#fff;font:800 34px/1 system-ui,sans-serif;letter-spacing:.06em}
+.cs-fl-out{margin:4px 0 0;font-size:14px;font-weight:600}
+.cs-fl-tal{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+.cs-bs{display:flex;justify-content:space-between;align-items:center;max-width:340px;margin:10px 0;padding:16px 20px;border-radius:12px;background:#fff;color:#000;font:700 24px/1 system-ui,sans-serif}
+.cs-kz{display:block;width:200px;max-width:100%;height:auto;margin:10px auto;padding:8px;border-radius:12px;background:#fff;color:#000}
+.spine-only{display:none!important}
+.mode-spine .spine-only{display:flex!important}
+.mode-spine .sv.spine-only{display:inline-flex!important}
+.label.lvl{pointer-events:none!important;font-size:10.5px;padding:2px 7px;background:rgba(239,231,214,.92);color:#3e2723;box-shadow:none}
+.modes{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.sv.mind-only{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.modes::-webkit-scrollbar,.sv.mind-only::-webkit-scrollbar{display:none}
+.mode{white-space:nowrap}
+.sv{pointer-events:auto;padding:3px;border-radius:999px;background:var(--chip);border:1px solid var(--line);backdrop-filter:blur(8px)}
+.sv button{border:0;background:none;padding:8px 12px;border-radius:999px;font-weight:700;font-size:13.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.sv button.on{background:var(--accent);color:var(--onaccent)}
+@media (max-width:560px){ .mode{padding:8px 9px;font-size:13.5px} .sv button{padding:7px 10px;font-size:13px} }
+#layers{position:absolute;left:calc(12px + var(--sal));top:calc(var(--topui,100px) + 6px);z-index:6;width:min(250px,calc(100% - 96px));padding:6px;border-radius:16px;
+  background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 24px rgba(6,11,28,.25);backdrop-filter:blur(12px)}
+.ly-head{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:36px;padding:0 8px;border:0;background:none;font:700 14px var(--head);cursor:pointer;color:var(--ink)}
+.ly-head svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.ly-head[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.ly-row{display:flex;align-items:center;gap:8px;padding:4px 4px;border-radius:12px}
+.ly-row.sel{background:var(--soft)}
+.ly-sw{position:relative;flex:0 0 auto;width:42px;height:26px;border-radius:99px;border:1px solid var(--line);background:var(--soft);cursor:pointer;transition:background .2s}
+.ly-sw span{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
+.ly-sw[aria-pressed="true"]{background:var(--accent);border-color:transparent}
+.ly-sw[aria-pressed="true"] span{transform:translateX(16px)}
+.ly-name{flex:1;min-width:0;display:flex;align-items:center;gap:7px;min-height:36px;padding:0 4px;border:0;background:none;cursor:pointer;font-weight:600;font-size:14px;color:var(--ink);text-align:left}
+.ly-name .dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:0 0 auto}
+.ly-name small{margin-left:auto;color:var(--muted);font-size:11.5px;font-weight:500}
+.ly-row.off .ly-name{opacity:.5}
+.ly-row.sel .ly-name span{font-weight:800}
+.ly-actions{display:flex;gap:6px;padding:6px 2px 2px}
+.ly-actions button{flex:1;min-height:34px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-weight:600;font-size:12.5px;cursor:pointer;color:var(--ink)}
+#slicer{position:absolute;left:calc(12px + var(--sal));top:calc(var(--topui,100px) + 6px);z-index:6;width:min(250px,calc(100% - 96px));padding:6px;border-radius:16px;
+  background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 24px rgba(6,11,28,.25);backdrop-filter:blur(12px)}
+.sc-dir{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:2px 2px 6px}
+.sc-dir button{min-height:34px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-weight:600;font-size:13px;cursor:pointer;color:var(--ink)}
+.sc-dir button[aria-pressed="true"]{background:var(--accent);border-color:transparent;color:#fff}
+#scPos{display:block;width:calc(100% - 8px);margin:4px 4px 0;accent-color:var(--accent)}
+.sc-ends{display:flex;justify-content:space-between;padding:0 6px;font-size:11.5px;color:var(--muted)}
+.sc-note{margin:6px 6px 4px;font-size:12.5px;line-height:1.4;color:var(--muted)}
+.sc-key{display:flex;flex-wrap:wrap;gap:4px 12px;padding:0 6px 2px;font-size:12px;color:var(--muted)}
+.sc-key i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+@media (max-width:599px), (max-height:520px){ .sc-note,.sc-key{display:none} }
+@media (max-width:599px){ #slicer{top:auto;bottom:calc(12px + var(--sab));width:auto;right:calc(78px + var(--sar))} .panel-open #slicer{display:none} }
+.ts{display:none}
+@media (max-width:560px), (max-height:520px){ .tl{display:none} .ts{display:inline} }
+@media (max-width:560px){ .mode{padding:8px 8px} }
+@media (max-width:380px){ .mode{font-size:13px;padding:8px 7px} }
+/* short landscape phones: one compact control row, icon-only tools in columns */
+@media (max-height:520px) and (orientation:landscape){
+  .brand{display:none}
+  .bar{position:absolute;right:0;top:var(--sat);padding:8px calc(10px + var(--sar)) 0 0}
+  .ctrl{padding:8px 60px 8px 12px;flex-wrap:nowrap}
+  .modes{flex:0 100 auto;min-width:0} .sv{flex:0 0 auto} .dd{min-width:0} .dd-btn{max-width:100%}
+  #tools{flex-wrap:wrap-reverse;align-content:flex-end;overflow:visible;max-height:calc(100% - var(--topui,60px) - 80px - var(--sab));gap:6px}
+  .tool{width:44px;height:40px;font-size:0;gap:0}
+  #zoom{flex-direction:row;bottom:calc(10px + var(--sab))}
+  #zoom button{width:44px;height:40px}
+  #zoom button+button{border-top:0;border-left:1px solid var(--line)}
+  #hint{bottom:calc(10px + var(--sab));font-size:12px;padding:6px 12px}
+  .mode-diseases #zoom,.bar-sl #zoom{bottom:calc(var(--dbh,150px) + 18px + var(--sab))}
+  #slbar,#csbar{padding:6px 10px} #slHyp{height:58px;margin-top:4px} #slEEG{height:30px} .sl-meters,.sl-heat{display:none}
+  #csMap{height:72px} #csWave{height:58px} .cs-pci,.cs-sal,.cs-note,.cs-nw .db-stage span{display:none}
+  #slCirS{display:none} .bar-sl #tools{max-height:calc(100% - var(--topui,60px) - var(--dbh,150px) - 28px - var(--sab))}
+  #dbar{padding:6px 10px} #dSlider{margin-top:4px;height:24px} .db-legend{display:none}
+}
+.mode-diseases.dview-brain #bXray{display:flex!important}
+.mode-diseases.dview-brain .nerve-only{display:none!important}
+.mode-diseases #hint{display:none}
+#dbar,#slbar,#csbar{position:absolute;z-index:7;left:calc(12px + var(--sal));right:calc(12px + var(--sar));bottom:calc(12px + var(--sab));padding:10px 14px 10px;border-radius:18px;background:var(--panel);
+  border:1px solid var(--line);box-shadow:0 10px 30px rgba(6,11,28,.3);backdrop-filter:blur(14px)}
+@media (min-width:820px), (min-width:600px) and (max-height:520px){ #dbar,#slbar,#csbar{right:auto;width:min(560px,calc(100% - 24px))} .panel-open #dbar,.panel-open #slbar,.panel-open #csbar{max-width:calc(100% - 470px)} }
+@media (min-width:600px) and (max-height:520px){ .bar-sl.panel-open #slbar,.bar-sl.panel-open #csbar{max-width:calc(100% - 396px - var(--sal) - var(--sar))} .bar-sl.panel-open #zoom{opacity:0;pointer-events:none} .mode-diseases.panel-open #dbar{max-width:calc(100% - 396px - var(--sal) - var(--sar))} .mode-diseases.panel-open #zoom{opacity:0;pointer-events:none} }
+.db-top{display:flex;align-items:center;gap:10px}
+.db-play{width:44px;height:44px;flex:0 0 auto;border-radius:50%;border:0;background:var(--accent);color:var(--onaccent);display:grid;place-items:center;cursor:pointer}
+.db-play svg{width:18px;height:18px;fill:currentColor}
+.db-stage{flex:1;min-width:0}
+.db-stage b{display:block;font:700 18px/1.1 var(--head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.db-stage span{display:block;margin-top:2px;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.db-view{display:inline-flex;flex:0 0 auto;padding:3px;border-radius:999px;background:var(--soft)}
+.db-view button{border:0;background:none;padding:7px 12px;border-radius:999px;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer}
+.db-view button.on{background:var(--accent);color:var(--onaccent)}
+.db-info{width:34px;height:34px;flex:0 0 auto;border-radius:50%;border:1px solid var(--line);background:var(--soft);font:700 15px var(--head);cursor:pointer}
+#dSlider{width:100%;margin:10px 0 0;accent-color:var(--accent);height:30px}
+.db-ticks{display:flex;justify-content:space-between;gap:2px}
+.db-ticks button{flex:1;border:0;background:none;padding:3px 0;font-size:11.5px;color:var(--muted);cursor:pointer;text-align:center}
+.db-ticks button:first-child{text-align:left} .db-ticks button:last-child{text-align:right}
+.db-ticks button.on{color:var(--ink);font-weight:800}
+.db-legend{margin-top:8px}
+.lg-bar{height:8px;border-radius:99px;background:linear-gradient(90deg,#d6dbe4,#ffd166 25%,#ff9f43 50%,#e63946 75%,#6a0f2a)}
+.lg-ends{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:3px}
+.lg-dots{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12px}
+.lg-dots i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.note-s{margin:14px 0 4px;font-size:12.5px;color:var(--muted);line-height:1.45}
+.nav button:disabled{opacity:.4;cursor:default}
+@media (max-width:599px), (max-width:819px) and (min-height:521px){
+  .mode-diseases #panel:not(.open),.bar-sl #panel:not(.open){transform:translateY(calc(100% + var(--dbh,150px) + 40px))}
+  .mode-diseases #panel,.bar-sl #panel{bottom:calc(var(--dbh,150px) + 20px + var(--sab));left:8px;right:8px;border-radius:18px;max-height:min(42%,380px)}
+  .bar-sl #panel{max-height:min(42%,380px,calc(100% - var(--topui,100px) - var(--dbh,150px) - 34px - var(--sab)))}
+  .slv-circuits.panel-open #slbar{display:none}
+  .bar-cs.panel-open #csMap,.bar-cs.panel-open #csWave,.bar-cs.panel-open .cs-pci,.bar-cs.panel-open .cs-see,.bar-cs.panel-open .cs-sal,.bar-cs.panel-open .cs-row,.bar-cs.panel-open .cs-nw .db-stage span{display:none}
+  .bar-sl.panel-open #slEEG,.bar-sl.panel-open .sl-heat,.bar-sl.panel-open .lg-ends.sl-meters,.bar-sl.panel-open #slMeters{display:none}
+  .bar-sl #tools{flex-wrap:wrap-reverse;align-content:flex-end;overflow:visible;max-height:calc(100% - var(--topui,100px) - var(--dbh,150px) - 92px - var(--sab))}
+  .bar-sl #zoom{flex-direction:row} .bar-sl #zoom button{width:50px;height:44px} .bar-sl #zoom button+button{border-top:0;border-left:1px solid var(--line)}
+  #slHyp{height:64px;margin-top:6px} #slEEG{height:32px} .sl-meters{font-size:11.5px;gap:2px 10px;margin-top:2px} .sl-heat{margin-top:4px}
+  .db-view button{padding:7px 10px}
+}
+.dd-empty{margin:10px;color:var(--muted);font-size:14px}
+.jump{width:100%;margin:4px 0 10px;min-height:44px;border:0;border-radius:12px;background:var(--accent);color:var(--onaccent);font:700 15px var(--head);cursor:pointer}
+@media (max-width:599px), (max-width:819px) and (min-height:521px){
+  .mode-diseases #zoom,.bar-sl #zoom{bottom:calc(var(--dbh,150px) + 24px + var(--sab))}
+  .panel-open #zoom{opacity:0;pointer-events:none}
+  .p-head{padding-top:6px}
+}
+.grab{flex:0 0 auto;height:22px;margin-bottom:-14px;display:grid;place-items:center;cursor:grab;touch-action:none;position:relative;z-index:1}
+.grab::before{content:"";width:40px;height:5px;border-radius:3px;background:var(--line)}
+@media (max-width:599px) and (max-height:600px){ .bar-sl .tool{width:44px;height:40px;font-size:0;gap:0} .bar-sl #slMeters{display:none} .bar-sl #slHyp{height:56px} .bar-cs.panel-open #csWave{display:none} .bar-sl.panel-open #slEEG,.bar-sl.panel-open .sl-heat,.bar-sl.panel-open .lg-ends.sl-meters{display:none} }
+@media (pointer:coarse){ .label{padding:5px 11px 5px 8px;font-size:12.5px} .label.lvl{font-size:11px} }
+@media (max-width:599px), (max-width:819px) and (min-height:521px){ #tools{gap:6px} .tool{width:54px;height:46px;font-size:10.5px} .tool svg{width:18px;height:18px} }
+
+/* labels */
+#labels{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.label{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;padding:3px 9px 3px 6px;border-radius:999px;border:0;
+  background:var(--chip);color:var(--ink);font-size:11.5px;font-weight:700;white-space:nowrap;cursor:pointer;
+  box-shadow:0 2px 8px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:opacity .2s;will-change:transform,opacity}
+.label.on{opacity:1;pointer-events:auto}
+.label .dot{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.label.sel{box-shadow:0 0 0 2px var(--c),0 2px 8px rgba(0,0,0,.25)}
+
+#tip{position:absolute;left:0;top:0;z-index:7;pointer-events:none;padding:5px 10px;border-radius:8px;background:var(--ink);color:var(--bg1);
+  font-size:12.5px;font-weight:600;opacity:0;transition:opacity .12s;white-space:nowrap}
+#hint{position:absolute;left:50%;bottom:calc(16px + var(--sab));transform:translateX(-50%);z-index:4;max-width:calc(100% - 150px);text-align:center;
+  padding:9px 16px;border-radius:999px;background:var(--chip);border:1px solid var(--line);font-size:13px;font-weight:500;
+  color:var(--muted);transition:opacity .4s;pointer-events:none;backdrop-filter:blur(8px)}
+#hint.gone{opacity:0}
+
+/* info panel */
+#panel{position:absolute;z-index:8;left:0;right:0;bottom:0;max-height:min(54%,470px);display:flex;flex-direction:column;
+  background:var(--panel);border-top:4px solid var(--rc,var(--accent));border-radius:20px 20px 0 0;
+  box-shadow:0 -10px 34px rgba(8,14,34,.28);backdrop-filter:blur(14px);
+  transform:translateY(106%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s linear .32s}
+#panel.open{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.scroll{overflow-y:auto;padding:16px calc(18px + var(--sar)) 6px calc(18px + var(--sal));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.p-head{display:flex;gap:12px;align-items:flex-start;padding-right:40px}
+.swatch{flex:0 0 auto;width:14px;height:44px;border-radius:7px;background:var(--rc,var(--accent));margin-top:2px}
+.p-head h2{margin:0;font:700 24px/1.12 var(--head);letter-spacing:-.01em}
+.p-where{margin:3px 0 0;font-size:13.5px;color:var(--muted)}
+.badge{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;background:var(--soft);font-size:12px;font-weight:600;color:var(--muted)}
+.summary{margin:14px 0 4px;font-size:15.5px;line-height:1.5}
+.scroll h3{margin:16px 0 6px;font:700 15px/1.2 var(--head)}
+.scroll ul{margin:0;padding:0;list-style:none}
+.scroll li{position:relative;padding-left:20px;margin:5px 0;font-size:14.5px;line-height:1.42}
+.scroll li::before{content:"";position:absolute;left:2px;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--rc,var(--accent))}
+.scroll p.dmg{margin:0;font-size:14.5px;line-height:1.5}
+.fact{margin:16px 0 8px;padding:12px 14px;border-radius:12px;background:var(--soft);border-left:4px solid var(--rc,var(--accent))}
+.fact b{display:block;font:700 14px/1.2 var(--head);margin-bottom:4px}
+.fact p{margin:0;font-size:14.5px;line-height:1.5}
+#close{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:0;background:var(--soft);cursor:pointer;
+  font-size:17px;display:grid;place-items:center}
+.nav{display:flex;gap:8px;padding:10px calc(18px + var(--sar)) calc(14px + var(--sab)) calc(18px + var(--sal));border-top:1px solid var(--line)}
+.nav button{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font-weight:600;font-size:14px}
+@media (min-width:820px), (min-width:600px) and (max-height:520px){
+  #panel{left:auto;right:calc(12px + var(--sar));top:calc(var(--topui,100px) + 4px);bottom:calc(12px + var(--sab));width:360px;max-height:none;border-top:0;
+    border-left:4px solid var(--rc,var(--accent));border-radius:18px;box-shadow:0 12px 40px rgba(8,14,34,.3);transform:translateX(112%)}
+  #panel.open{transform:none}
+  .panel-open #tools,.panel-open #zoom{right:calc(384px + var(--sar))}
+  #hint{bottom:calc(20px + var(--sab));max-width:calc(100% - 180px)}
+  .grab{display:none}
+  .mode-diseases #zoom,.bar-sl #zoom{bottom:calc(20px + var(--sab))}
+}
+
+/* intro */
+#intro{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:calc(16px + var(--sat)) calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal));
+  background:rgba(6,11,28,.5);backdrop-filter:blur(7px)}
+#intro.hidden{display:none}
+.bar-btns{display:flex;gap:8px}
+.icon-btn svg{width:18px;height:18px;fill:currentColor}
+#me{position:absolute;inset:0;z-index:21;display:flex;align-items:center;justify-content:center;padding:calc(16px + var(--sat)) calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal));background:rgba(6,11,28,.5);backdrop-filter:blur(7px)}
+#me.hidden{display:none}
+#find{position:absolute;inset:0;z-index:21;display:flex;align-items:flex-start;justify-content:center;padding:calc(56px + var(--sat)) calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal));background:rgba(6,11,28,.5);backdrop-filter:blur(7px)}
+#find.hidden{display:none}
+.find-card{position:relative;max-width:520px}
+.find-card h1{padding-right:44px;font-size:24px}
+#findIn{width:100%;box-sizing:border-box;margin:4px 0 6px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--soft);color:var(--ink);font-size:16px;font-family:inherit}
+#findIn:focus{outline:2px solid var(--accent);outline-offset:1px}
+#findList{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.find-item{display:block;width:100%;box-sizing:border-box;text-align:left;border:0;background:none;color:var(--ink);border-radius:12px;padding:9px 10px;cursor:pointer;font-family:inherit}
+.find-item:hover,.find-item:focus-visible{background:var(--soft)}
+.find-item b{display:flex;align-items:center;gap:8px;font-size:15px}
+.find-item b i{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.find-item span{display:block;color:var(--muted);font-size:13px;line-height:1.4;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.find-head{margin:10px 0 2px;font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.me-card{position:relative;max-width:520px}
+.me-x{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);font-size:15px;cursor:pointer}
+.me-card h1{padding-right:44px}
+.me-card h2{margin:20px 0 8px;font:700 17px/1.2 var(--head)}
+.me-card .mine-sub{color:var(--muted);font-size:13.5px;margin:0 0 6px}
+.me-bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.me-bar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.me-big{display:flex;align-items:baseline;gap:8px;margin:2px 0 8px}
+.me-big{flex-wrap:wrap}
+.me-big b{font:700 28px/1 var(--head);white-space:nowrap}
+.me-big span{color:var(--muted);font-size:14px}
+.me-rows{display:grid;gap:4px}
+.me-row{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) 92px 58px;align-items:center;gap:10px;width:100%;border:0;background:none;padding:7px 8px;border-radius:12px;color:var(--ink);font-weight:600;font-size:14px;font-family:inherit;text-align:left;cursor:pointer}
+.me-row:hover,.me-row:focus-visible{background:var(--soft)}
+.me-row small{color:var(--muted);font-weight:600;font-size:12.5px;white-space:nowrap;text-align:right}
+.me-chips{display:flex;flex-wrap:wrap;gap:6px}
+.me-chips button,.me-btns button,.me-q-opts button{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:8px 12px;font-weight:600;font-size:13.5px;font-family:inherit;cursor:pointer}
+.me-chips button:hover,.me-btns button:hover{border-color:var(--accent)}
+.me-note{display:block;width:100%;box-sizing:border-box;text-align:left;border:0;background:var(--soft);color:var(--ink);border-radius:12px;padding:9px 11px;margin-bottom:6px;cursor:pointer;font:inherit}
+.me-note b{display:block;font-size:14px}
+.me-note span{display:block;color:var(--muted);font-size:13px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me-btns{display:flex;flex-wrap:wrap;gap:6px}
+.me-btns button small{color:var(--muted);font-weight:600;margin-left:4px}
+.me-btns button.primary{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+.me-btns button.danger{color:#e63946}
+.me-empty{color:var(--muted);font-size:14px;margin:0}
+.me-top{margin:0;padding:0 0 0 20px;font-size:14px;line-height:1.6}
+.me-top small{color:var(--muted)}
+.me-q-head{color:var(--muted);font-size:13px;font-weight:700;margin:4px 0 8px}
+.me-q-text{font-size:16px;line-height:1.45;margin:0 0 4px}
+.me-q-quote{border-left:3px solid var(--accent);padding:6px 10px;margin:8px 0 12px;background:var(--soft);border-radius:0 10px 10px 0;font-size:15px;line-height:1.45}
+.me-q-opts{display:grid;gap:8px}
+.me-q-opts button{border-radius:12px;text-align:left;padding:11px 13px;font-size:14.5px}
+.me-q-opts button.right{border-color:#2a9d8f;background:rgba(42,157,143,.18)}
+.me-q-opts button.wrong{border-color:#e63946;background:rgba(230,57,70,.15)}
+.me-q-fb{margin:12px 0 0;font-size:14px;line-height:1.45}
+.me-q-foot{margin-top:12px}
+#pMine{margin-top:18px}
+#pMine h3{margin-bottom:6px}
+#pNote{width:100%;box-sizing:border-box;min-height:70px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--soft);color:var(--ink);font-size:15px;line-height:1.45;font-family:inherit}
+#pNote:focus{outline:2px solid var(--accent);outline-offset:1px}
+.mine-hint{color:var(--muted);font-size:12.5px;margin:6px 0 0}
+.p-fav{display:inline-flex;align-items:center;gap:6px;margin:6px 0 2px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:5px 11px 5px 8px;font-weight:600;font-size:13px;font-family:inherit;cursor:pointer}
+.p-fav svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.p-fav[aria-pressed="true"] svg{fill:#ffc145;stroke:#e0a100}
+@media (max-width:420px){ .me-row{grid-template-columns:minmax(0,1fr) 54px 48px;gap:8px;padding:7px 4px} }
+.card{width:100%;max-width:440px;max-height:100%;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;
+  padding:24px 22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.card h1{margin:0 0 8px;font:700 30px/1.05 var(--head);letter-spacing:-.02em}
+.card p{margin:0 0 12px;font-size:15.5px;line-height:1.5}
+.how{margin:14px 0;padding:0;list-style:none;display:grid;gap:9px}
+.how li{display:flex;gap:11px;align-items:center;font-size:14.5px;line-height:1.35}
+.how .ic{flex:0 0 auto;width:34px;height:34px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-size:17px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.facts div{background:var(--soft);border-radius:12px;padding:10px 6px;text-align:center}
+.facts b{display:block;font:700 18px/1.1 var(--head)}
+.facts span{display:block;margin-top:3px;font-size:11.5px;color:var(--muted);line-height:1.25}
+.verse{margin:14px 0 4px;padding:2px 0 2px 14px;border-left:4px solid var(--accent);font-size:14.5px;line-height:1.5;font-style:italic}
+.verse small{display:block;font-style:normal;color:var(--muted);margin-top:3px;font-size:12.5px}
+.wonder{margin:16px 0 4px;padding:14px 16px 10px;border-radius:16px;border:1px solid var(--line);background:var(--soft)}
+.wonder .w-head{display:flex;align-items:center;gap:7px;color:var(--accent);font-family:var(--head);font-size:15px}
+.wonder .w-head svg{width:18px;height:18px;fill:currentColor}
+.wonder p{margin:8px 0 0;line-height:1.5}
+.wonder .verse{margin-top:10px}
+.bp-hint{margin:4px 0 8px;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.bp-sites .chip[aria-pressed="true"]{background:#e03131;border-color:#e03131;color:#fff}
+.bp-out{margin-top:12px;padding:10px 12px;border-left:4px solid #e03131;border-radius:10px;background:var(--soft)}
+.bp-out b{display:block;font-size:14px}
+.bp-out p{margin:4px 0 0;font-size:14.5px;line-height:1.5}
+.me-wonder{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.me-wonder button{box-sizing:border-box;text-align:left;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:9px 11px;color:var(--ink);cursor:pointer;font:inherit;font-weight:700;font-size:13.5px;min-width:0}
+.me-wonder button:hover,.me-wonder button:focus-visible{border-color:var(--accent)}
+.me-wonder small{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:2px}
+.go{width:100%;margin-top:14px;min-height:48px;border:0;border-radius:14px;background:var(--accent);color:var(--onaccent);
+  font:700 16px var(--head);cursor:pointer}
+.note{margin:10px 0 0;font-size:12px;color:var(--muted);text-align:center}
+.note a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+#fallback{position:absolute;inset:0;z-index:30;display:grid;place-items:center;padding:24px;text-align:center;background:var(--bg2)}
+#fallback[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="c" tabindex="0" aria-label="Interactive 3D brain. Drag to rotate, scroll or pinch to zoom, drag with two fingers or right-drag to move, tap a region to learn about it. Keyboard: plus and minus zoom."></canvas>
+  <div id="labels"></div>
+
+  <div id="top">
+    <div class="bar">
+      <div class="brand"><h1>Brain Explorer</h1><p>Tap any part to learn more</p></div>
+      <div class="bar-btns"><button class="icon-btn" id="findBtn" aria-label="Search every part" title="Search (press /)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.3 4.3-1.4 1.4-4.3-4.3A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/></svg></button><button class="icon-btn" id="meBtn" aria-label="My learning: progress, favorites, notes and quizzes" title="My learning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .7-4.5 4.1 1.2 5.9L12 16.5l-5.3 2.9 1.2-5.9L3.4 9.4l6-.7z"/></svg></button><button class="icon-btn" id="infoBtn" aria-label="About this app">i</button></div>
+    </div>
+    <div class="ctrl">
+      <div class="modes" role="tablist" aria-label="Choose a model">
+      <button class="mode on" id="mBrain" role="tab" aria-selected="true">Brain</button>
+      <button class="mode" id="mNerves" role="tab" aria-selected="false"><span class="tl">Nervous system</span><span class="ts">Nerves</span></button>
+      <button class="mode" id="mSpine" role="tab" aria-selected="false"><span class="tl">Spinal cord</span><span class="ts">Cord</span></button>
+      <button class="mode" id="mSections" role="tab" aria-selected="false">Sections</button>
+      <button class="mode" id="mDiseases" role="tab" aria-selected="false">Diseases</button>
+      <button class="mode" id="mSenses" role="tab" aria-selected="false"><span class="tl">Senses of the mind</span><span class="ts">Senses</span></button>
+      <button class="mode" id="mThink" role="tab" aria-selected="false"><span class="tl">Thinking organs of the mind</span><span class="ts">Thinking</span></button>
+      <button class="mode" id="mHW" role="tab" aria-selected="false"><span class="tl">The hardware of the mind</span><span class="ts">Hardware</span></button>
+      <button class="mode" id="mSleep" role="tab" aria-selected="false"><span class="tl">Sleep and the brain</span><span class="ts">Sleep</span></button>
+      <button class="mode" id="mMind" role="tab" aria-selected="false"><span class="tl">Consciousness and the brain</span><span class="ts">Mind</span></button>
+    </div>
+      <div class="sv spine-only" role="tablist" aria-label="Spinal cord view"><button id="svCross" class="on" role="tab" aria-selected="true"><span class="tl">Cross-section</span><span class="ts">Cross</span></button><button id="svWhole" role="tab" aria-selected="false"><span class="tl">Whole cord</span><span class="ts">Whole</span></button></div>
+      <div class="sv senses-only" role="tablist" aria-label="Senses view"><button id="seHead" class="on" role="tab" aria-selected="true">Head</button><button id="seBody" role="tab" aria-selected="false">Body</button></div>
+      <div class="sv think-only" role="tablist" aria-label="Thinking organ"><button id="tvCer" class="on" role="tab" aria-selected="true">Cerebrum</button><button id="tvNeo" role="tab" aria-selected="false">Neocortex</button><button id="tvCb" role="tab" aria-selected="false">Cerebellum</button></div>
+      <div class="sv hw-only" role="tablist" aria-label="Hardware view"><button id="hvNeu" class="on" role="tab" aria-selected="true">Neuron</button><button id="hvDen" role="tab" aria-selected="false">Dendrites</button><button id="hvMat" role="tab" aria-selected="false"><span class="tl">Grey &amp; white</span><span class="ts">Matter</span></button><button id="hvNet" role="tab" aria-selected="false">Network</button></div>
+      <div class="sv sleep-only" role="tablist" aria-label="Sleep view"><button id="slvCyc" class="on" role="tab" aria-selected="true"><span class="tl">A night of sleep</span><span class="ts">Night</span></button><button id="slvCir" role="tab" aria-selected="false"><span class="tl">Sleep circuits</span><span class="ts">Circuits</span></button></div>
+      <div class="sv mind-only" role="tablist" aria-label="Consciousness view"><button id="cvSt" class="on" role="tab" aria-selected="true"><span class="tl">States of consciousness</span><span class="ts">States</span></button><button id="cvMo" role="tab" aria-selected="false"><span class="tl">A moment of awareness</span><span class="ts">Moment</span></button><button id="cvNw" role="tab" aria-selected="false"><span class="tl">Networks of the mind</span><span class="ts">Networks</span></button><button id="cvOr" role="tab" aria-selected="false"><span class="tl">What is consciousness?</span><span class="ts">Origin</span></button><button id="cvMw" role="tab" aria-selected="false"><span class="tl">How the mind works</span><span class="ts">Levels</span></button></div>
+      <div class="dd">
+        <button id="ddBtn" class="dd-btn" aria-haspopup="true" aria-expanded="false" aria-controls="ddMenu">
+          <i class="dot"></i><span id="ddLabel">Choose a part</span><span class="dd-count" id="ddCount"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div id="ddMenu" class="dd-menu" hidden>
+          <div class="dd-search"><input id="ddSearch" type="search" placeholder="Search parts" autocomplete="off" aria-label="Search parts"></div>
+          <button class="dd-clear" id="ddClear" hidden>Clear selection</button>
+          <div id="chips" aria-label="Parts"></div>
+          <p class="dd-empty" id="ddEmpty" hidden>No parts match your search.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tools">
+    <button class="tool" id="bReset" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 9 8 9"/></svg>Reset</button>
+    <button class="tool brain-only dz-x" id="bXray" aria-pressed="false" aria-label="Toggle X-ray view"><svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>X-ray</button>
+    <button class="tool brain-only" id="bSlice" aria-pressed="false" aria-label="Slice the brain open"><svg viewBox="0 0 24 24"><path d="M12 3a8 9 0 0 0 0 18"/><path d="M12 3a8 9 0 0 1 0 18" stroke-dasharray="2.5 2.5"/><path d="M12 1v22"/></svg>Slice</button>
+    <button class="tool" id="bLabels" aria-pressed="true" aria-label="Toggle name labels"><svg viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg>Labels</button>
+    <button class="tool" id="bSpin" aria-pressed="false" aria-label="Toggle auto-rotate"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg>Spin</button>
+    <button class="tool brain-only" id="bVessels" aria-pressed="true" aria-label="Show or hide blood vessels"><svg viewBox="0 0 24 24"><path d="M12 22V12M12 12L6 6M12 12l6-5M6 6L4 2M6 6L2 8M18 7l2-4M18 7l3 3"/></svg>Vessels</button>
+    <button class="tool brain-only" id="bFlow" aria-pressed="true" aria-label="Turn blood flow animation on or off"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>Flow</button>
+    <button class="tool brain-only" id="bMen" aria-pressed="false" aria-label="Show or hide the meninges"><svg viewBox="0 0 24 24"><path d="M3 19a9 9 0 0 1 18 0"/><path d="M6.5 19a5.5 5.5 0 0 1 11 0"/><path d="M10 19a2 2 0 0 1 4 0"/></svg>Meninges</button>
+    <button class="tool nerve-only" id="bSignals" aria-pressed="true" aria-label="Turn nerve signal animation on or off"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z"/></svg>Signals</button>
+    <button class="tool spine-only" id="bPaths" aria-pressed="false" aria-label="Show all pathways"><svg viewBox="0 0 24 24"><path d="M4 20c0-6 4-6 4-12M12 20V4M20 20c0-6-4-6-4-12"/></svg>Paths</button>
+    <button class="tool spine-only" id="bTracts" aria-pressed="false" aria-label="Show the white matter tract map"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="7"/><path d="M12 5v14M5 9l5 2M19 9l-5 2M6 15l4-2M18 15l-4-2"/></svg>Tracts</button>
+  </div>
+
+  <div id="layers" hidden>
+    <button class="ly-head" id="lyHead" aria-expanded="true"><span>Meninges layers</span><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+    <div class="ly-body" id="lyBody">
+      <div class="ly-row" data-layer="dura"><button class="ly-sw" aria-pressed="true" aria-label="Show or hide the dura mater"><span></span></button><button class="ly-name"><i class="dot" style="--c:#b8c4d6"></i><span>Dura mater</span><small>outer</small></button></div>
+      <div class="ly-row" data-layer="arachnoid"><button class="ly-sw" aria-pressed="true" aria-label="Show or hide the arachnoid mater"><span></span></button><button class="ly-name"><i class="dot" style="--c:#e8eef6"></i><span>Arachnoid mater</span><small>middle</small></button></div>
+      <div class="ly-row" data-layer="pia"><button class="ly-sw" aria-pressed="true" aria-label="Show or hide the pia mater"><span></span></button><button class="ly-name"><i class="dot" style="--c:#f4a6ad"></i><span>Pia mater</span><small>inner</small></button></div>
+      <div class="ly-actions"><button id="lyPeel">Peel next layer</button><button id="lyAll">Show all</button></div>
+    </div>
+  </div>
+  <div id="slicer" hidden>
+    <button class="ly-head" id="scHead" aria-expanded="true"><span id="scName">Coronal slice</span><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+    <div class="ly-body" id="scBody">
+      <div class="sc-dir" role="group" aria-label="Direction of the cut"><button data-ax="z" aria-pressed="true">Front</button><button data-ax="x" aria-pressed="false">Side</button><button data-ax="y" aria-pressed="false">Top</button></div>
+      <input id="scPos" type="range" min="0" max="1" step="0.005" value="0.5" aria-label="Where to cut">
+      <div class="sc-ends"><span id="scA">Front</span><span id="scB">Back</span></div>
+      <p class="sc-note" id="scNote"></p>
+      <div class="sc-key"><span><i style="--c:#9a8c96"></i>Grey matter</span><span><i style="--c:#efe7d8"></i>White matter</span></div>
+      <div class="ly-actions"><button id="scFlip">Show other half</button><button id="scOff">Close slice</button></div>
+    </div>
+  </div>
+  <div id="dbar" hidden>
+    <div class="db-top">
+      <button id="dPlay" class="db-play" aria-label="Play the progression"></button>
+      <div class="db-stage"><b id="dStage">Healthy</b><span id="dSub"></span></div>
+      <div class="db-view" role="tablist" aria-label="View"><button id="dvBrain" class="on" role="tab" aria-selected="true">Brain</button><button id="dvBody" role="tab" aria-selected="false">Body</button></div>
+      <button id="dInfo" class="db-info" aria-label="Show details">i</button>
+    </div>
+    <input id="dSlider" type="range" min="0" max="4" step="0.01" value="0" aria-label="Disease stage">
+    <div class="db-ticks" id="dTicks"></div>
+    <div class="db-legend" id="dLegend"></div>
+  </div>
+  <div id="csbar" hidden>
+    <div class="cs-st">
+      <div class="db-top"><div class="db-stage"><b id="csStT">Fully Awake and Aware</b><span id="csStS"></span></div><button id="csZap" class="cs-zap" aria-label="Zap the cortex and watch the echo">&#9889; Zap</button><button id="csInfo" class="db-info" aria-label="About this state">i</button></div>
+      <canvas id="csMap" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0" aria-label="Map of states of consciousness: wakefulness from left to right, awareness from bottom to top. Tap a state or use the arrow keys."></canvas>
+      <div class="cs-pci"><span>Complexity after a zap</span><div class="cs-track" title="The line marks about 0.31, the boundary found between conscious and unconscious states"><i id="csPciF"></i><em></em></div><b id="csPciV"></b></div>
+    </div>
+    <div class="cs-mo">
+      <div class="db-top"><button id="csPlay" class="db-play" aria-label="Play the moment"></button><div class="db-stage"><b id="csMoT"></b><span id="csMoS"></span></div></div>
+      <div class="cs-row"><div class="db-view" role="tablist" aria-label="Was the word seen?"><button id="csSeen" class="on" role="tab" aria-selected="true">Seen</button><button id="csUnseen" role="tab" aria-selected="false">Not seen</button></div><span class="cs-note">Simplified EEG, slowed down</span></div>
+      <canvas id="csWave" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="600" aria-valuenow="0" aria-label="Timeline of the moment from 0 to 600 milliseconds with a simplified EEG trace. Drag or use the arrow keys."></canvas>
+    </div>
+    <div class="cs-nw">
+      <div class="db-top"><div class="db-view" role="tablist" aria-label="Direction of attention"><button id="csIn" class="on" role="tab" aria-selected="true">Inward</button><button id="csOut" role="tab" aria-selected="false">Outward</button></div><div class="db-stage"><b id="csNwT"></b><span id="csNwS"></span></div></div>
+      <div class="cs-see"><span>Default mode</span><div class="cs-track"><i id="csDmnF"></i></div><span>Executive and attention</span><div class="cs-track"><i id="csCenF"></i></div></div>
+      <span id="csSalI" class="cs-sal">Salience network switching</span>
+    </div>
+    <div class="cs-mw">
+      <div class="db-top"><div class="db-view" role="tablist" aria-label="Level, from molecules to mind"><button id="csL0" class="on" role="tab" aria-selected="true"><span class="tl">Molecules</span><span class="ts">Chem</span></button><button id="csL1" role="tab" aria-selected="false"><span class="tl">Neurons</span><span class="ts">Cells</span></button><button id="csL2" role="tab" aria-selected="false"><span class="tl">Circuits</span><span class="ts">Loops</span></button><button id="csL3" role="tab" aria-selected="false"><span class="tl">Networks</span><span class="ts">Nets</span></button><button id="csL4" role="tab" aria-selected="false"><span class="tl">Mind</span><span class="ts">Mind</span></button></div><div class="db-stage"><b id="csMlT"></b><span id="csMlS"></span></div><button id="csMlInfo" class="db-info" aria-label="About this level">i</button></div>
+    </div>
+    <div class="cs-or">
+      <div class="db-top"><div class="db-view" role="tablist" aria-label="Layer of consciousness"><button id="csPow" class="on" role="tab" aria-selected="true">Power</button><button id="csCon" role="tab" aria-selected="false">Contents</button><button id="csSelf" role="tab" aria-selected="false">Self</button></div><div class="db-stage"><b id="csOrT"></b><span id="csOrS"></span></div><button id="csOrInfo" class="db-info" aria-label="About this layer">i</button></div>
+    </div>
+  </div>
+  <div id="slbar" hidden>
+    <div class="sl-cyc">
+      <div class="db-top"><button id="slPlay" class="db-play" aria-label="Play the night"></button><div class="db-stage"><b id="slStage">Awake</b><span id="slSub"></span></div><button id="slInfo" class="db-info" aria-label="About this stage">i</button></div>
+      <canvas id="slHyp" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="480" aria-valuenow="5" aria-label="Hypnogram: sleep stages through the night. Tap, drag or use the arrow keys to move through the night."></canvas>
+      <canvas id="slEEG" aria-hidden="true"></canvas>
+      <div class="sl-meters" id="slMeters"></div>
+      <div class="sl-heat" title="Brain activity: less to more"></div><div class="lg-ends sl-meters"><span>Less active</span><span>More active</span></div>
+    </div>
+    <div class="sl-cir">
+      <div class="db-top"><div class="db-view" role="tablist" aria-label="Time of day"><button id="slDay" class="on" role="tab" aria-selected="true">&#9728; Day</button><button id="slNight" role="tab" aria-selected="false">&#9790; Night</button></div><div class="db-stage"><b id="slCirT"></b><span id="slCirS"></span></div></div>
+    </div>
+  </div>
+  <div id="zoom" role="group" aria-label="Zoom">
+    <button id="zIn" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button id="zOut" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  </div>
+  <div id="hint">Drag to rotate, pinch to zoom, two fingers to move, tap a part</div>
+  <div id="tip"></div>
+
+  <aside id="panel" aria-live="polite" aria-label="Region details">
+    <div class="grab" id="grab" aria-hidden="true"></div>
+    <button id="close" aria-label="Close details">&#10005;</button>
+    <div class="scroll" id="scroll">
+      <div class="p-head"><span class="swatch"></span><div><h2 id="pName"></h2><button id="pFav" class="p-fav" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .7-4.5 4.1 1.2 5.9L12 16.5l-5.3 2.9 1.2-5.9L3.4 9.4l6-.7z"/></svg><span>Save to favorites</span></button><p class="p-where" id="pWhere"></p><span class="badge" id="pBadge" hidden>Deep structure, shown in X-ray and Slice views</span></div></div>
+      <p class="summary" id="pSummary"></p>
+      <div id="pTree" hidden></div>
+      <h3 id="hFuncs">What it does</h3><ul id="pFuncs"></ul>
+      <div id="pMore" hidden></div>
+      <h3 id="hDamage">If it is damaged</h3><p class="dmg" id="pDamage"></p>
+      <div class="fact"><b>Did you know?</b><p id="pFact"></p></div>
+      <div class="wonder" id="pWonder" hidden><div class="w-head"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/></svg><b>Wonder</b></div><p id="pWonderT"></p><div class="verse" id="pWonderV"></div></div>
+      <button class="jump" id="pJump" hidden>Explore its parts in Brain mode</button>
+      <div id="pMine" hidden><h3><label for="pNote">My notes</label></h3><textarea id="pNote" rows="3" placeholder="Write your own notes about this part…"></textarea><p class="mine-hint">Saved on this device. See all your notes under the star at the top.</p></div>
+    </div>
+    <div class="nav"><button id="bPrev">Previous part</button><button id="bNext">Next part</button></div>
+  </aside>
+
+  <div id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <div class="card">
+      <h1 id="introTitle">Brain Explorer</h1>
+      <p>Turn a 3D model of the human brain, zoom in, and tap any part to see what it does.</p>
+      <ul class="how">
+        <li><span class="ic">&#9757;</span><span>Drag to rotate. Pinch to zoom in and out, and drag with two fingers to move the model. With a mouse, scroll to zoom and right-drag (or Shift-drag) to move.</span></li>
+        <li><span class="ic">&#129504;</span><span>Tap a colored part or a label, or pick one from the parts menu at the top.</span></li>
+        <li><span class="ic">&#128065;</span><span>Switch on X-ray to find structures hidden deep inside, or Meninges to see the brain’s protective layers.</span></li>
+        <li><span class="ic">&#9889;</span><span>Tap Nervous system to explore nerves through the whole body, or Sections to see how the system is organized.</span></li>
+        <li><span class="ic">&#129460;</span><span>Open Spinal cord for a close-up of the cord’s inside, its pathways and its levels.</span></li>
+        <li><span class="ic">&#129516;</span><span>Open Diseases to watch how Alzheimer’s, Parkinson’s and migraine affect the brain and nerves.</span></li>
+        <li><span class="ic">&#128066;</span><span>Open Senses of the mind to see how each sense is detected, how its signals reach the brain, and how the brain makes sense of them.</span></li>
+        <li><span class="ic">&#128161;</span><span>Open Thinking organs of the mind to look closely at the cerebrum, the six layers of the neocortex and the cerebellum, and see how they work.</span></li>
+        <li><span class="ic">&#128268;</span><span>Open The hardware of the mind to see a neuron up close, dendrites at work in a network, grey and white matter, and how the whole brain communicates.</span></li>
+        <li><span class="ic">&#10024;</span><span>Open Consciousness and the brain to explore states of consciousness, watch a moment of awareness ignite across the brain, turn the mind’s networks inward or outward, discover what consciousness is and where it comes from, and climb the levels from molecules to mind.</span></li>
+        <li><span class="ic">&#127769;</span><span>Open Sleep and the brain to play through a night of sleep stage by stage, and see the circuits that switch the brain between waking and sleeping.</span></li>
+        <li><span class="ic">&#10084;&#65039;</span><span>Show or hide the blood vessels and their flow with the buttons on the right.</span></li>
+        <li><span class="ic">&#128241;</span><span>After your first visit, Brain Explorer works offline. Add it to your home screen to use it like an app.</span></li>
+      </ul>
+      <div class="facts">
+        <div><b>86 billion</b><span>nerve cells</span></div>
+        <div><b>1.3 kg</b><span>about 3 pounds</span></div>
+        <div><b>20%</b><span>of your body's energy</span></div>
+      </div>
+      <div class="verse">&ldquo;I will praise thee; for I am fearfully and wonderfully made: marvellous are thy works.&rdquo;<small>Psalm 139:14 (KJV)</small></div>
+      <button class="go" id="goBtn">Start exploring</button>
+      <p class="note">A simplified model for learning, not a medical atlas. Facts checked against <a href="https://openstax.org/details/books/anatomy-and-physiology-2e" target="_blank" rel="noopener">OpenStax Anatomy and Physiology 2e</a>.</p>
+    </div>
+  </div>
+
+  <div id="me" class="hidden" role="dialog" aria-modal="true" aria-labelledby="meTitle">
+    <div class="card me-card"><button id="meClose" class="me-x" aria-label="Close">&#10005;</button><h1 id="meTitle">My learning</h1><div id="meBody"></div></div>
+  </div>
+  <input type="file" id="meFile" accept="application/json,.json" hidden>
+  <div id="find" class="hidden" role="dialog" aria-modal="true" aria-labelledby="findTitle">
+    <div class="card me-card find-card"><button id="findClose" class="me-x" aria-label="Close">&#10005;</button><h1 id="findTitle">Search</h1>
+      <input id="findIn" type="search" placeholder="Search every part, e.g. hippocampus" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="findHint" aria-controls="findList">
+      <p id="findHint" class="mine-sub" aria-live="polite"></p><div id="findList"></div></div>
+  </div>
+
+  <div id="fallback" hidden><div><h2>The 3D engine could not load</h2><p>Check your connection and reload this page.</p></div></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+<script>
+/* three.js r128 examples: Pass, CopyShader, LuminosityHighPassShader, UnrealBloomPass, OutlinePass.
+   MIT License, Copyright 2010-2021 three.js authors (https://github.com/mrdoob/three.js). Used for the glow effect. */
+if(typeof THREE!=='undefined'){
+( function () {
+
+	class Pass {
+
+		constructor() {
+
+			// if set to true, the pass is processed by the composer
+			this.enabled = true; // if set to true, the pass indicates to swap read and write buffer after rendering
+
+			this.needsSwap = true; // if set to true, the pass clears its buffer before rendering
+
+			this.clear = false; // if set to true, the result of the pass is rendered to screen. This is set automatically by EffectComposer.
+
+			this.renderToScreen = false;
+
+		}
+
+		setSize( ) {}
+
+		render( ) {
+
+			console.error( 'THREE.Pass: .render() must be implemented in derived pass.' );
+
+		}
+
+	} // Helper for passes that need to fill the viewport with a single quad.
+
+
+	const _camera = new THREE.OrthographicCamera( - 1, 1, 1, - 1, 0, 1 ); // https://github.com/mrdoob/three.js/pull/21358
+
+
+	const _geometry = new THREE.BufferGeometry();
+
+	_geometry.setAttribute( 'position', new THREE.Float32BufferAttribute( [ - 1, 3, 0, - 1, - 1, 0, 3, - 1, 0 ], 3 ) );
+
+	_geometry.setAttribute( 'uv', new THREE.Float32BufferAttribute( [ 0, 2, 0, 0, 2, 0 ], 2 ) );
+
+	class FullScreenQuad {
+
+		constructor( material ) {
+
+			this._mesh = new THREE.Mesh( _geometry, material );
+
+		}
+
+		dispose() {
+
+			this._mesh.geometry.dispose();
+
+		}
+
+		render( renderer ) {
+
+			renderer.render( this._mesh, _camera );
+
+		}
+
+		get material() {
+
+			return this._mesh.material;
+
+		}
+
+		set material( value ) {
+
+			this._mesh.material = value;
+
+		}
+
+	}
+
+	THREE.FullScreenQuad = FullScreenQuad;
+	THREE.Pass = Pass;
+
+} )();
+( function () {
+
+	/**
+ * Full-screen textured quad shader
+ */
+	var CopyShader = {
+		uniforms: {
+			'tDiffuse': {
+				value: null
+			},
+			'opacity': {
+				value: 1.0
+			}
+		},
+		vertexShader:
+  /* glsl */
+  `
+
+		varying vec2 vUv;
+
+		void main() {
+
+			vUv = uv;
+			gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+
+		}`,
+		fragmentShader:
+  /* glsl */
+  `
+
+		uniform float opacity;
+
+		uniform sampler2D tDiffuse;
+
+		varying vec2 vUv;
+
+		void main() {
+
+			vec4 texel = texture2D( tDiffuse, vUv );
+			gl_FragColor = opacity * texel;
+
+		}`
+	};
+
+	THREE.CopyShader = CopyShader;
+
+} )();
+( function () {
+
+	/**
+ * Luminosity
+ * http://en.wikipedia.org/wiki/Luminosity
+ */
+
+	const LuminosityHighPassShader = {
+		shaderID: 'luminosityHighPass',
+		uniforms: {
+			'tDiffuse': {
+				value: null
+			},
+			'luminosityThreshold': {
+				value: 1.0
+			},
+			'smoothWidth': {
+				value: 1.0
+			},
+			'defaultColor': {
+				value: new THREE.Color( 0x000000 )
+			},
+			'defaultOpacity': {
+				value: 0.0
+			}
+		},
+		vertexShader:
+  /* glsl */
+  `
+
+		varying vec2 vUv;
+
+		void main() {
+
+			vUv = uv;
+
+			gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+
+		}`,
+		fragmentShader:
+  /* glsl */
+  `
+
+		uniform sampler2D tDiffuse;
+		uniform vec3 defaultColor;
+		uniform float defaultOpacity;
+		uniform float luminosityThreshold;
+		uniform float smoothWidth;
+
+		varying vec2 vUv;
+
+		void main() {
+
+			vec4 texel = texture2D( tDiffuse, vUv );
+
+			vec3 luma = vec3( 0.299, 0.587, 0.114 );
+
+			float v = dot( texel.xyz, luma );
+
+			vec4 outputColor = vec4( defaultColor.rgb, defaultOpacity );
+
+			float alpha = smoothstep( luminosityThreshold, luminosityThreshold + smoothWidth, v );
+
+			gl_FragColor = mix( outputColor, texel, alpha );
+
+		}`
+	};
+
+	THREE.LuminosityHighPassShader = LuminosityHighPassShader;
+
+} )();
+( function () {
+
+	/**
+ * UnrealBloomPass is inspired by the bloom pass of Unreal Engine. It creates a
+ * mip map chain of bloom textures and blurs them with different radii. Because
+ * of the weighted combination of mips, and because larger blurs are done on
+ * higher mips, this effect provides good quality and performance.
+ *
+ * Reference:
+ * - https://docs.unrealengine.com/latest/INT/Engine/Rendering/PostProcessEffects/Bloom/
+ */
+
+	class UnrealBloomPass extends THREE.Pass {
+
+		constructor( resolution, strength, radius, threshold ) {
+
+			super();
+			this.strength = strength !== undefined ? strength : 1;
+			this.radius = radius;
+			this.threshold = threshold;
+			this.resolution = resolution !== undefined ? new THREE.Vector2( resolution.x, resolution.y ) : new THREE.Vector2( 256, 256 ); // create color only once here, reuse it later inside the render function
+
+			this.clearColor = new THREE.Color( 0, 0, 0 ); // render targets
+
+			const pars = {
+				minFilter: THREE.LinearFilter,
+				magFilter: THREE.LinearFilter,
+				format: THREE.RGBAFormat
+			};
+			this.renderTargetsHorizontal = [];
+			this.renderTargetsVertical = [];
+			this.nMips = 5;
+			let resx = Math.round( this.resolution.x / 2 );
+			let resy = Math.round( this.resolution.y / 2 );
+			this.renderTargetBright = new THREE.WebGLRenderTarget( resx, resy, pars );
+			this.renderTargetBright.texture.name = 'UnrealBloomPass.bright';
+			this.renderTargetBright.texture.generateMipmaps = false;
+
+			for ( let i = 0; i < this.nMips; i ++ ) {
+
+				const renderTargetHorizonal = new THREE.WebGLRenderTarget( resx, resy, pars );
+				renderTargetHorizonal.texture.name = 'UnrealBloomPass.h' + i;
+				renderTargetHorizonal.texture.generateMipmaps = false;
+				this.renderTargetsHorizontal.push( renderTargetHorizonal );
+				const renderTargetVertical = new THREE.WebGLRenderTarget( resx, resy, pars );
+				renderTargetVertical.texture.name = 'UnrealBloomPass.v' + i;
+				renderTargetVertical.texture.generateMipmaps = false;
+				this.renderTargetsVertical.push( renderTargetVertical );
+				resx = Math.round( resx / 2 );
+				resy = Math.round( resy / 2 );
+
+			} // luminosity high pass material
+
+
+			if ( THREE.LuminosityHighPassShader === undefined ) console.error( 'THREE.UnrealBloomPass relies on THREE.LuminosityHighPassShader' );
+			const highPassShader = THREE.LuminosityHighPassShader;
+			this.highPassUniforms = THREE.UniformsUtils.clone( highPassShader.uniforms );
+			this.highPassUniforms[ 'luminosityThreshold' ].value = threshold;
+			this.highPassUniforms[ 'smoothWidth' ].value = 0.01;
+			this.materialHighPassFilter = new THREE.ShaderMaterial( {
+				uniforms: this.highPassUniforms,
+				vertexShader: highPassShader.vertexShader,
+				fragmentShader: highPassShader.fragmentShader,
+				defines: {}
+			} ); // Gaussian Blur Materials
+
+			this.separableBlurMaterials = [];
+			const kernelSizeArray = [ 3, 5, 7, 9, 11 ];
+			resx = Math.round( this.resolution.x / 2 );
+			resy = Math.round( this.resolution.y / 2 );
+
+			for ( let i = 0; i < this.nMips; i ++ ) {
+
+				this.separableBlurMaterials.push( this.getSeperableBlurMaterial( kernelSizeArray[ i ] ) );
+				this.separableBlurMaterials[ i ].uniforms[ 'texSize' ].value = new THREE.Vector2( resx, resy );
+				resx = Math.round( resx / 2 );
+				resy = Math.round( resy / 2 );
+
+			} // Composite material
+
+
+			this.compositeMaterial = this.getCompositeMaterial( this.nMips );
+			this.compositeMaterial.uniforms[ 'blurTexture1' ].value = this.renderTargetsVertical[ 0 ].texture;
+			this.compositeMaterial.uniforms[ 'blurTexture2' ].value = this.renderTargetsVertical[ 1 ].texture;
+			this.compositeMaterial.uniforms[ 'blurTexture3' ].value = this.renderTargetsVertical[ 2 ].texture;
+			this.compositeMaterial.uniforms[ 'blurTexture4' ].value = this.renderTargetsVertical[ 3 ].texture;
+			this.compositeMaterial.uniforms[ 'blurTexture5' ].value = this.renderTargetsVertical[ 4 ].texture;
+			this.compositeMaterial.uniforms[ 'bloomStrength' ].value = strength;
+			this.compositeMaterial.uniforms[ 'bloomRadius' ].value = 0.1;
+			this.compositeMaterial.needsUpdate = true;
+			const bloomFactors = [ 1.0, 0.8, 0.6, 0.4, 0.2 ];
+			this.compositeMaterial.uniforms[ 'bloomFactors' ].value = bloomFactors;
+			this.bloomTintColors = [ new THREE.Vector3( 1, 1, 1 ), new THREE.Vector3( 1, 1, 1 ), new THREE.Vector3( 1, 1, 1 ), new THREE.Vector3( 1, 1, 1 ), new THREE.Vector3( 1, 1, 1 ) ];
+			this.compositeMaterial.uniforms[ 'bloomTintColors' ].value = this.bloomTintColors; // copy material
+
+			if ( THREE.CopyShader === undefined ) {
+
+				console.error( 'THREE.UnrealBloomPass relies on THREE.CopyShader' );
+
+			}
+
+			const copyShader = THREE.CopyShader;
+			this.copyUniforms = THREE.UniformsUtils.clone( copyShader.uniforms );
+			this.copyUniforms[ 'opacity' ].value = 1.0;
+			this.materialCopy = new THREE.ShaderMaterial( {
+				uniforms: this.copyUniforms,
+				vertexShader: copyShader.vertexShader,
+				fragmentShader: copyShader.fragmentShader,
+				blending: THREE.AdditiveBlending,
+				depthTest: false,
+				depthWrite: false,
+				transparent: true
+			} );
+			this.enabled = true;
+			this.needsSwap = false;
+			this._oldClearColor = new THREE.Color();
+			this.oldClearAlpha = 1;
+			this.basic = new THREE.MeshBasicMaterial();
+			this.fsQuad = new THREE.FullScreenQuad( null );
+
+		}
+
+		dispose() {
+
+			for ( let i = 0; i < this.renderTargetsHorizontal.length; i ++ ) {
+
+				this.renderTargetsHorizontal[ i ].dispose();
+
+			}
+
+			for ( let i = 0; i < this.renderTargetsVertical.length; i ++ ) {
+
+				this.renderTargetsVertical[ i ].dispose();
+
+			}
+
+			this.renderTargetBright.dispose();
+
+		}
+
+		setSize( width, height ) {
+
+			let resx = Math.round( width / 2 );
+			let resy = Math.round( height / 2 );
+			this.renderTargetBright.setSize( resx, resy );
+
+			for ( let i = 0; i < this.nMips; i ++ ) {
+
+				this.renderTargetsHorizontal[ i ].setSize( resx, resy );
+				this.renderTargetsVertical[ i ].setSize( resx, resy );
+				this.separableBlurMaterials[ i ].uniforms[ 'texSize' ].value = new THREE.Vector2( resx, resy );
+				resx = Math.round( resx / 2 );
+				resy = Math.round( resy / 2 );
+
+			}
+
+		}
+
+		render( renderer, writeBuffer, readBuffer, deltaTime, maskActive ) {
+
+			renderer.getClearColor( this._oldClearColor );
+			this.oldClearAlpha = renderer.getClearAlpha();
+			const oldAutoClear = renderer.autoClear;
+			renderer.autoClear = false;
+			renderer.setClearColor( this.clearColor, 0 );
+			if ( maskActive ) renderer.state.buffers.stencil.setTest( false ); // Render input to screen
+
+			if ( this.renderToScreen ) {
+
+				this.fsQuad.material = this.basic;
+				this.basic.map = readBuffer.texture;
+				renderer.setRenderTarget( null );
+				renderer.clear();
+				this.fsQuad.render( renderer );
+
+			} // 1. Extract Bright Areas
+
+
+			this.highPassUniforms[ 'tDiffuse' ].value = readBuffer.texture;
+			this.highPassUniforms[ 'luminosityThreshold' ].value = this.threshold;
+			this.fsQuad.material = this.materialHighPassFilter;
+			renderer.setRenderTarget( this.renderTargetBright );
+			renderer.clear();
+			this.fsQuad.render( renderer ); // 2. Blur All the mips progressively
+
+			let inputRenderTarget = this.renderTargetBright;
+
+			for ( let i = 0; i < this.nMips; i ++ ) {
+
+				this.fsQuad.material = this.separableBlurMaterials[ i ];
+				this.separableBlurMaterials[ i ].uniforms[ 'colorTexture' ].value = inputRenderTarget.texture;
+				this.separableBlurMaterials[ i ].uniforms[ 'direction' ].value = UnrealBloomPass.BlurDirectionX;
+				renderer.setRenderTarget( this.renderTargetsHorizontal[ i ] );
+				renderer.clear();
+				this.fsQuad.render( renderer );
+				this.separableBlurMaterials[ i ].uniforms[ 'colorTexture' ].value = this.renderTargetsHorizontal[ i ].texture;
+				this.separableBlurMaterials[ i ].uniforms[ 'direction' ].value = UnrealBloomPass.BlurDirectionY;
+				renderer.setRenderTarget( this.renderTargetsVertical[ i ] );
+				renderer.clear();
+				this.fsQuad.render( renderer );
+				inputRenderTarget = this.renderTargetsVertical[ i ];
+
+			} // Composite All the mips
+
+
+			this.fsQuad.material = this.compositeMaterial;
+			this.compositeMaterial.uniforms[ 'bloomStrength' ].value = this.strength;
+			this.compositeMaterial.uniforms[ 'bloomRadius' ].value = this.radius;
+			this.compositeMaterial.uniforms[ 'bloomTintColors' ].value = this.bloomTintColors;
+			renderer.setRenderTarget( this.renderTargetsHorizontal[ 0 ] );
+			renderer.clear();
+			this.fsQuad.render( renderer ); // Blend it additively over the input texture
+
+			this.fsQuad.material = this.materialCopy;
+			this.copyUniforms[ 'tDiffuse' ].value = this.renderTargetsHorizontal[ 0 ].texture;
+			if ( maskActive ) renderer.state.buffers.stencil.setTest( true );
+
+			if ( this.renderToScreen ) {
+
+				renderer.setRenderTarget( null );
+				this.fsQuad.render( renderer );
+
+			} else {
+
+				renderer.setRenderTarget( readBuffer );
+				this.fsQuad.render( renderer );
+
+			} // Restore renderer settings
+
+
+			renderer.setClearColor( this._oldClearColor, this.oldClearAlpha );
+			renderer.autoClear = oldAutoClear;
+
+		}
+
+		getSeperableBlurMaterial( kernelRadius ) {
+
+			return new THREE.ShaderMaterial( {
+				defines: {
+					'KERNEL_RADIUS': kernelRadius,
+					'SIGMA': kernelRadius
+				},
+				uniforms: {
+					'colorTexture': {
+						value: null
+					},
+					'texSize': {
+						value: new THREE.Vector2( 0.5, 0.5 )
+					},
+					'direction': {
+						value: new THREE.Vector2( 0.5, 0.5 )
+					}
+				},
+				vertexShader: `varying vec2 vUv;
+				void main() {
+					vUv = uv;
+					gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+				}`,
+				fragmentShader: `#include <common>
+				varying vec2 vUv;
+				uniform sampler2D colorTexture;
+				uniform vec2 texSize;
+				uniform vec2 direction;
+
+				float gaussianPdf(in float x, in float sigma) {
+					return 0.39894 * exp( -0.5 * x * x/( sigma * sigma))/sigma;
+				}
+				void main() {
+					vec2 invSize = 1.0 / texSize;
+					float fSigma = float(SIGMA);
+					float weightSum = gaussianPdf(0.0, fSigma);
+					vec3 diffuseSum = texture2D( colorTexture, vUv).rgb * weightSum;
+					for( int i = 1; i < KERNEL_RADIUS; i ++ ) {
+						float x = float(i);
+						float w = gaussianPdf(x, fSigma);
+						vec2 uvOffset = direction * invSize * x;
+						vec3 sample1 = texture2D( colorTexture, vUv + uvOffset).rgb;
+						vec3 sample2 = texture2D( colorTexture, vUv - uvOffset).rgb;
+						diffuseSum += (sample1 + sample2) * w;
+						weightSum += 2.0 * w;
+					}
+					gl_FragColor = vec4(diffuseSum/weightSum, 1.0);
+				}`
+			} );
+
+		}
+
+		getCompositeMaterial( nMips ) {
+
+			return new THREE.ShaderMaterial( {
+				defines: {
+					'NUM_MIPS': nMips
+				},
+				uniforms: {
+					'blurTexture1': {
+						value: null
+					},
+					'blurTexture2': {
+						value: null
+					},
+					'blurTexture3': {
+						value: null
+					},
+					'blurTexture4': {
+						value: null
+					},
+					'blurTexture5': {
+						value: null
+					},
+					'dirtTexture': {
+						value: null
+					},
+					'bloomStrength': {
+						value: 1.0
+					},
+					'bloomFactors': {
+						value: null
+					},
+					'bloomTintColors': {
+						value: null
+					},
+					'bloomRadius': {
+						value: 0.0
+					}
+				},
+				vertexShader: `varying vec2 vUv;
+				void main() {
+					vUv = uv;
+					gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+				}`,
+				fragmentShader: `varying vec2 vUv;
+				uniform sampler2D blurTexture1;
+				uniform sampler2D blurTexture2;
+				uniform sampler2D blurTexture3;
+				uniform sampler2D blurTexture4;
+				uniform sampler2D blurTexture5;
+				uniform sampler2D dirtTexture;
+				uniform float bloomStrength;
+				uniform float bloomRadius;
+				uniform float bloomFactors[NUM_MIPS];
+				uniform vec3 bloomTintColors[NUM_MIPS];
+
+				float lerpBloomFactor(const in float factor) {
+					float mirrorFactor = 1.2 - factor;
+					return mix(factor, mirrorFactor, bloomRadius);
+				}
+
+				void main() {
+					gl_FragColor = bloomStrength * ( lerpBloomFactor(bloomFactors[0]) * vec4(bloomTintColors[0], 1.0) * texture2D(blurTexture1, vUv) +
+						lerpBloomFactor(bloomFactors[1]) * vec4(bloomTintColors[1], 1.0) * texture2D(blurTexture2, vUv) +
+						lerpBloomFactor(bloomFactors[2]) * vec4(bloomTintColors[2], 1.0) * texture2D(blurTexture3, vUv) +
+						lerpBloomFactor(bloomFactors[3]) * vec4(bloomTintColors[3], 1.0) * texture2D(blurTexture4, vUv) +
+						lerpBloomFactor(bloomFactors[4]) * vec4(bloomTintColors[4], 1.0) * texture2D(blurTexture5, vUv) );
+				}`
+			} );
+
+		}
+
+	}
+
+	UnrealBloomPass.BlurDirectionX = new THREE.Vector2( 1.0, 0.0 );
+	UnrealBloomPass.BlurDirectionY = new THREE.Vector2( 0.0, 1.0 );
+
+	THREE.UnrealBloomPass = UnrealBloomPass;
+
+} )();
+
+/* OutlinePass from the same three.js r128 examples (also packaged in three-stdlib), MIT License. Used to outline the chosen part. */
+( function () {
+
+	class OutlinePass extends THREE.Pass {
+
+		constructor( resolution, scene, camera, selectedObjects ) {
+
+			super();
+			this.renderScene = scene;
+			this.renderCamera = camera;
+			this.selectedObjects = selectedObjects !== undefined ? selectedObjects : [];
+			this.visibleEdgeColor = new THREE.Color( 1, 1, 1 );
+			this.hiddenEdgeColor = new THREE.Color( 0.1, 0.04, 0.02 );
+			this.edgeGlow = 0.0;
+			this.usePatternTexture = false;
+			this.edgeThickness = 1.0;
+			this.edgeStrength = 3.0;
+			this.downSampleRatio = 2;
+			this.pulsePeriod = 0;
+			this._visibilityCache = new Map();
+			this.resolution = resolution !== undefined ? new THREE.Vector2( resolution.x, resolution.y ) : new THREE.Vector2( 256, 256 );
+			const pars = {
+				minFilter: THREE.LinearFilter,
+				magFilter: THREE.LinearFilter,
+				format: THREE.RGBAFormat
+			};
+			const resx = Math.round( this.resolution.x / this.downSampleRatio );
+			const resy = Math.round( this.resolution.y / this.downSampleRatio );
+			this.maskBufferMaterial = new THREE.MeshBasicMaterial( {
+				color: 0xffffff
+			} );
+			this.maskBufferMaterial.side = THREE.DoubleSide;
+			this.renderTargetMaskBuffer = new THREE.WebGLRenderTarget( this.resolution.x, this.resolution.y, pars );
+			this.renderTargetMaskBuffer.texture.name = 'OutlinePass.mask';
+			this.renderTargetMaskBuffer.texture.generateMipmaps = false;
+			this.depthMaterial = new THREE.MeshDepthMaterial();
+			this.depthMaterial.side = THREE.DoubleSide;
+			this.depthMaterial.depthPacking = THREE.RGBADepthPacking;
+			this.depthMaterial.blending = THREE.NoBlending;
+			this.prepareMaskMaterial = this.getPrepareMaskMaterial();
+			this.prepareMaskMaterial.side = THREE.DoubleSide;
+			this.prepareMaskMaterial.fragmentShader = replaceDepthToViewZ( this.prepareMaskMaterial.fragmentShader, this.renderCamera );
+			this.renderTargetDepthBuffer = new THREE.WebGLRenderTarget( this.resolution.x, this.resolution.y, pars );
+			this.renderTargetDepthBuffer.texture.name = 'OutlinePass.depth';
+			this.renderTargetDepthBuffer.texture.generateMipmaps = false;
+			this.renderTargetMaskDownSampleBuffer = new THREE.WebGLRenderTarget( resx, resy, pars );
+			this.renderTargetMaskDownSampleBuffer.texture.name = 'OutlinePass.depthDownSample';
+			this.renderTargetMaskDownSampleBuffer.texture.generateMipmaps = false;
+			this.renderTargetBlurBuffer1 = new THREE.WebGLRenderTarget( resx, resy, pars );
+			this.renderTargetBlurBuffer1.texture.name = 'OutlinePass.blur1';
+			this.renderTargetBlurBuffer1.texture.generateMipmaps = false;
+			this.renderTargetBlurBuffer2 = new THREE.WebGLRenderTarget( Math.round( resx / 2 ), Math.round( resy / 2 ), pars );
+			this.renderTargetBlurBuffer2.texture.name = 'OutlinePass.blur2';
+			this.renderTargetBlurBuffer2.texture.generateMipmaps = false;
+			this.edgeDetectionMaterial = this.getEdgeDetectionMaterial();
+			this.renderTargetEdgeBuffer1 = new THREE.WebGLRenderTarget( resx, resy, pars );
+			this.renderTargetEdgeBuffer1.texture.name = 'OutlinePass.edge1';
+			this.renderTargetEdgeBuffer1.texture.generateMipmaps = false;
+			this.renderTargetEdgeBuffer2 = new THREE.WebGLRenderTarget( Math.round( resx / 2 ), Math.round( resy / 2 ), pars );
+			this.renderTargetEdgeBuffer2.texture.name = 'OutlinePass.edge2';
+			this.renderTargetEdgeBuffer2.texture.generateMipmaps = false;
+			const MAX_EDGE_THICKNESS = 4;
+			const MAX_EDGE_GLOW = 4;
+			this.separableBlurMaterial1 = this.getSeperableBlurMaterial( MAX_EDGE_THICKNESS );
+			this.separableBlurMaterial1.uniforms[ 'texSize' ].value.set( resx, resy );
+			this.separableBlurMaterial1.uniforms[ 'kernelRadius' ].value = 1;
+			this.separableBlurMaterial2 = this.getSeperableBlurMaterial( MAX_EDGE_GLOW );
+			this.separableBlurMaterial2.uniforms[ 'texSize' ].value.set( Math.round( resx / 2 ), Math.round( resy / 2 ) );
+			this.separableBlurMaterial2.uniforms[ 'kernelRadius' ].value = MAX_EDGE_GLOW; // Overlay material
+
+			this.overlayMaterial = this.getOverlayMaterial(); // copy material
+
+			if ( THREE.CopyShader === undefined ) console.error( 'THREE.OutlinePass relies on THREE.CopyShader' );
+			const copyShader = THREE.CopyShader;
+			this.copyUniforms = THREE.UniformsUtils.clone( copyShader.uniforms );
+			this.copyUniforms[ 'opacity' ].value = 1.0;
+			this.materialCopy = new THREE.ShaderMaterial( {
+				uniforms: this.copyUniforms,
+				vertexShader: copyShader.vertexShader,
+				fragmentShader: copyShader.fragmentShader,
+				blending: THREE.NoBlending,
+				depthTest: false,
+				depthWrite: false,
+				transparent: true
+			} );
+			this.enabled = true;
+			this.needsSwap = false;
+			this._oldClearColor = new THREE.Color();
+			this.oldClearAlpha = 1;
+			this.fsQuad = new THREE.FullScreenQuad( null );
+			this.tempPulseColor1 = new THREE.Color();
+			this.tempPulseColor2 = new THREE.Color();
+			this.textureMatrix = new THREE.Matrix4();
+
+			function replaceDepthToViewZ( string, camera ) {
+
+				var type = camera.isPerspectiveCamera ? 'perspective' : 'orthographic';
+				return string.replace( /DEPTH_TO_VIEW_Z/g, type + 'DepthToViewZ' );
+
+			}
+
+		}
+
+		dispose() {
+
+			this.renderTargetMaskBuffer.dispose();
+			this.renderTargetDepthBuffer.dispose();
+			this.renderTargetMaskDownSampleBuffer.dispose();
+			this.renderTargetBlurBuffer1.dispose();
+			this.renderTargetBlurBuffer2.dispose();
+			this.renderTargetEdgeBuffer1.dispose();
+			this.renderTargetEdgeBuffer2.dispose();
+
+		}
+
+		setSize( width, height ) {
+
+			this.renderTargetMaskBuffer.setSize( width, height );
+			this.renderTargetDepthBuffer.setSize( width, height );
+			let resx = Math.round( width / this.downSampleRatio );
+			let resy = Math.round( height / this.downSampleRatio );
+			this.renderTargetMaskDownSampleBuffer.setSize( resx, resy );
+			this.renderTargetBlurBuffer1.setSize( resx, resy );
+			this.renderTargetEdgeBuffer1.setSize( resx, resy );
+			this.separableBlurMaterial1.uniforms[ 'texSize' ].value.set( resx, resy );
+			resx = Math.round( resx / 2 );
+			resy = Math.round( resy / 2 );
+			this.renderTargetBlurBuffer2.setSize( resx, resy );
+			this.renderTargetEdgeBuffer2.setSize( resx, resy );
+			this.separableBlurMaterial2.uniforms[ 'texSize' ].value.set( resx, resy );
+
+		}
+
+		changeVisibilityOfSelectedObjects( bVisible ) {
+
+			const cache = this._visibilityCache;
+
+			function gatherSelectedMeshesCallBack( object ) {
+
+				if ( object.isMesh ) {
+
+					if ( bVisible === true ) {
+
+						object.visible = cache.get( object );
+
+					} else {
+
+						cache.set( object, object.visible );
+						object.visible = bVisible;
+
+					}
+
+				}
+
+			}
+
+			for ( let i = 0; i < this.selectedObjects.length; i ++ ) {
+
+				const selectedObject = this.selectedObjects[ i ];
+				selectedObject.traverse( gatherSelectedMeshesCallBack );
+
+			}
+
+		}
+
+		changeVisibilityOfNonSelectedObjects( bVisible ) {
+
+			const cache = this._visibilityCache;
+			const selectedMeshes = [];
+
+			function gatherSelectedMeshesCallBack( object ) {
+
+				if ( object.isMesh ) selectedMeshes.push( object );
+
+			}
+
+			for ( let i = 0; i < this.selectedObjects.length; i ++ ) {
+
+				const selectedObject = this.selectedObjects[ i ];
+				selectedObject.traverse( gatherSelectedMeshesCallBack );
+
+			}
+
+			function VisibilityChangeCallBack( object ) {
+
+				if ( object.isMesh || object.isSprite ) {
+
+					// only meshes and sprites are supported by OutlinePass
+					let bFound = false;
+
+					for ( let i = 0; i < selectedMeshes.length; i ++ ) {
+
+						const selectedObjectId = selectedMeshes[ i ].id;
+
+						if ( selectedObjectId === object.id ) {
+
+							bFound = true;
+							break;
+
+						}
+
+					}
+
+					if ( bFound === false ) {
+
+						const visibility = object.visible;
+
+						if ( bVisible === false || cache.get( object ) === true ) {
+
+							object.visible = bVisible;
+
+						}
+
+						cache.set( object, visibility );
+
+					}
+
+				} else if ( object.isPoints || object.isLine ) {
+
+					// the visibilty of points and lines is always set to false in order to
+					// not affect the outline computation
+					if ( bVisible === true ) {
+
+						object.visible = cache.get( object ); // restore
+
+					} else {
+
+						cache.set( object, object.visible );
+						object.visible = bVisible;
+
+					}
+
+				}
+
+			}
+
+			this.renderScene.traverse( VisibilityChangeCallBack );
+
+		}
+
+		updateTextureMatrix() {
+
+			this.textureMatrix.set( 0.5, 0.0, 0.0, 0.5, 0.0, 0.5, 0.0, 0.5, 0.0, 0.0, 0.5, 0.5, 0.0, 0.0, 0.0, 1.0 );
+			this.textureMatrix.multiply( this.renderCamera.projectionMatrix );
+			this.textureMatrix.multiply( this.renderCamera.matrixWorldInverse );
+
+		}
+
+		render( renderer, writeBuffer, readBuffer, deltaTime, maskActive ) {
+
+			if ( this.selectedObjects.length > 0 ) {
+
+				renderer.getClearColor( this._oldClearColor );
+				this.oldClearAlpha = renderer.getClearAlpha();
+				const oldAutoClear = renderer.autoClear;
+				renderer.autoClear = false;
+				if ( maskActive ) renderer.state.buffers.stencil.setTest( false );
+				renderer.setClearColor( 0xffffff, 1 ); // Make selected objects invisible
+
+				this.changeVisibilityOfSelectedObjects( false );
+				const currentBackground = this.renderScene.background;
+				this.renderScene.background = null; // 1. Draw Non Selected objects in the depth buffer
+
+				this.renderScene.overrideMaterial = this.depthMaterial;
+				renderer.setRenderTarget( this.renderTargetDepthBuffer );
+				renderer.clear();
+				renderer.render( this.renderScene, this.renderCamera ); // Make selected objects visible
+
+				this.changeVisibilityOfSelectedObjects( true );
+
+				this._visibilityCache.clear(); // Update Texture Matrix for Depth compare
+
+
+				this.updateTextureMatrix(); // Make non selected objects invisible, and draw only the selected objects, by comparing the depth buffer of non selected objects
+
+				this.changeVisibilityOfNonSelectedObjects( false );
+				this.renderScene.overrideMaterial = this.prepareMaskMaterial;
+				this.prepareMaskMaterial.uniforms[ 'cameraNearFar' ].value.set( this.renderCamera.near, this.renderCamera.far );
+				this.prepareMaskMaterial.uniforms[ 'depthTexture' ].value = this.renderTargetDepthBuffer.texture;
+				this.prepareMaskMaterial.uniforms[ 'textureMatrix' ].value = this.textureMatrix;
+				renderer.setRenderTarget( this.renderTargetMaskBuffer );
+				renderer.clear();
+				renderer.render( this.renderScene, this.renderCamera );
+				this.renderScene.overrideMaterial = null;
+				this.changeVisibilityOfNonSelectedObjects( true );
+
+				this._visibilityCache.clear();
+
+				this.renderScene.background = currentBackground; // 2. Downsample to Half resolution
+
+				this.fsQuad.material = this.materialCopy;
+				this.copyUniforms[ 'tDiffuse' ].value = this.renderTargetMaskBuffer.texture;
+				renderer.setRenderTarget( this.renderTargetMaskDownSampleBuffer );
+				renderer.clear();
+				this.fsQuad.render( renderer );
+				this.tempPulseColor1.copy( this.visibleEdgeColor );
+				this.tempPulseColor2.copy( this.hiddenEdgeColor );
+
+				if ( this.pulsePeriod > 0 ) {
+
+					const scalar = ( 1 + 0.25 ) / 2 + Math.cos( performance.now() * 0.01 / this.pulsePeriod ) * ( 1.0 - 0.25 ) / 2;
+					this.tempPulseColor1.multiplyScalar( scalar );
+					this.tempPulseColor2.multiplyScalar( scalar );
+
+				} // 3. Apply Edge Detection THREE.Pass
+
+
+				this.fsQuad.material = this.edgeDetectionMaterial;
+				this.edgeDetectionMaterial.uniforms[ 'maskTexture' ].value = this.renderTargetMaskDownSampleBuffer.texture;
+				this.edgeDetectionMaterial.uniforms[ 'texSize' ].value.set( this.renderTargetMaskDownSampleBuffer.width, this.renderTargetMaskDownSampleBuffer.height );
+				this.edgeDetectionMaterial.uniforms[ 'visibleEdgeColor' ].value = this.tempPulseColor1;
+				this.edgeDetectionMaterial.uniforms[ 'hiddenEdgeColor' ].value = this.tempPulseColor2;
+				renderer.setRenderTarget( this.renderTargetEdgeBuffer1 );
+				renderer.clear();
+				this.fsQuad.render( renderer ); // 4. Apply Blur on Half res
+
+				this.fsQuad.material = this.separableBlurMaterial1;
+				this.separableBlurMaterial1.uniforms[ 'colorTexture' ].value = this.renderTargetEdgeBuffer1.texture;
+				this.separableBlurMaterial1.uniforms[ 'direction' ].value = OutlinePass.BlurDirectionX;
+				this.separableBlurMaterial1.uniforms[ 'kernelRadius' ].value = this.edgeThickness;
+				renderer.setRenderTarget( this.renderTargetBlurBuffer1 );
+				renderer.clear();
+				this.fsQuad.render( renderer );
+				this.separableBlurMaterial1.uniforms[ 'colorTexture' ].value = this.renderTargetBlurBuffer1.texture;
+				this.separableBlurMaterial1.uniforms[ 'direction' ].value = OutlinePass.BlurDirectionY;
+				renderer.setRenderTarget( this.renderTargetEdgeBuffer1 );
+				renderer.clear();
+				this.fsQuad.render( renderer ); // Apply Blur on quarter res
+
+				this.fsQuad.material = this.separableBlurMaterial2;
+				this.separableBlurMaterial2.uniforms[ 'colorTexture' ].value = this.renderTargetEdgeBuffer1.texture;
+				this.separableBlurMaterial2.uniforms[ 'direction' ].value = OutlinePass.BlurDirectionX;
+				renderer.setRenderTarget( this.renderTargetBlurBuffer2 );
+				renderer.clear();
+				this.fsQuad.render( renderer );
+				this.separableBlurMaterial2.uniforms[ 'colorTexture' ].value = this.renderTargetBlurBuffer2.texture;
+				this.separableBlurMaterial2.uniforms[ 'direction' ].value = OutlinePass.BlurDirectionY;
+				renderer.setRenderTarget( this.renderTargetEdgeBuffer2 );
+				renderer.clear();
+				this.fsQuad.render( renderer ); // Blend it additively over the input texture
+
+				this.fsQuad.material = this.overlayMaterial;
+				this.overlayMaterial.uniforms[ 'maskTexture' ].value = this.renderTargetMaskBuffer.texture;
+				this.overlayMaterial.uniforms[ 'edgeTexture1' ].value = this.renderTargetEdgeBuffer1.texture;
+				this.overlayMaterial.uniforms[ 'edgeTexture2' ].value = this.renderTargetEdgeBuffer2.texture;
+				this.overlayMaterial.uniforms[ 'patternTexture' ].value = this.patternTexture;
+				this.overlayMaterial.uniforms[ 'edgeStrength' ].value = this.edgeStrength;
+				this.overlayMaterial.uniforms[ 'edgeGlow' ].value = this.edgeGlow;
+				this.overlayMaterial.uniforms[ 'usePatternTexture' ].value = this.usePatternTexture;
+				if ( maskActive ) renderer.state.buffers.stencil.setTest( true );
+				renderer.setRenderTarget( readBuffer );
+				this.fsQuad.render( renderer );
+				renderer.setClearColor( this._oldClearColor, this.oldClearAlpha );
+				renderer.autoClear = oldAutoClear;
+
+			}
+
+			if ( this.renderToScreen ) {
+
+				this.fsQuad.material = this.materialCopy;
+				this.copyUniforms[ 'tDiffuse' ].value = readBuffer.texture;
+				renderer.setRenderTarget( null );
+				this.fsQuad.render( renderer );
+
+			}
+
+		}
+
+		getPrepareMaskMaterial() {
+
+			return new THREE.ShaderMaterial( {
+				uniforms: {
+					'depthTexture': {
+						value: null
+					},
+					'cameraNearFar': {
+						value: new THREE.Vector2( 0.5, 0.5 )
+					},
+					'textureMatrix': {
+						value: null
+					}
+				},
+				vertexShader: `#include <morphtarget_pars_vertex>
+				#include <skinning_pars_vertex>
+
+				varying vec4 projTexCoord;
+				varying vec4 vPosition;
+				uniform mat4 textureMatrix;
+
+				void main() {
+
+					#include <skinbase_vertex>
+					#include <begin_vertex>
+					#include <morphtarget_vertex>
+					#include <skinning_vertex>
+					#include <project_vertex>
+
+					vPosition = mvPosition;
+					vec4 worldPosition = modelMatrix * vec4( position, 1.0 );
+					projTexCoord = textureMatrix * worldPosition;
+
+				}`,
+				fragmentShader: `#include <packing>
+				varying vec4 vPosition;
+				varying vec4 projTexCoord;
+				uniform sampler2D depthTexture;
+				uniform vec2 cameraNearFar;
+
+				void main() {
+
+					float depth = unpackRGBAToDepth(texture2DProj( depthTexture, projTexCoord ));
+					float viewZ = - DEPTH_TO_VIEW_Z( depth, cameraNearFar.x, cameraNearFar.y );
+					float depthTest = (-vPosition.z > viewZ) ? 1.0 : 0.0;
+					gl_FragColor = vec4(0.0, depthTest, 1.0, 1.0);
+
+				}`
+			} );
+
+		}
+
+		getEdgeDetectionMaterial() {
+
+			return new THREE.ShaderMaterial( {
+				uniforms: {
+					'maskTexture': {
+						value: null
+					},
+					'texSize': {
+						value: new THREE.Vector2( 0.5, 0.5 )
+					},
+					'visibleEdgeColor': {
+						value: new THREE.Vector3( 1.0, 1.0, 1.0 )
+					},
+					'hiddenEdgeColor': {
+						value: new THREE.Vector3( 1.0, 1.0, 1.0 )
+					}
+				},
+				vertexShader: `varying vec2 vUv;
+
+				void main() {
+					vUv = uv;
+					gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+				}`,
+				fragmentShader: `varying vec2 vUv;
+
+				uniform sampler2D maskTexture;
+				uniform vec2 texSize;
+				uniform vec3 visibleEdgeColor;
+				uniform vec3 hiddenEdgeColor;
+
+				void main() {
+					vec2 invSize = 1.0 / texSize;
+					vec4 uvOffset = vec4(1.0, 0.0, 0.0, 1.0) * vec4(invSize, invSize);
+					vec4 c1 = texture2D( maskTexture, vUv + uvOffset.xy);
+					vec4 c2 = texture2D( maskTexture, vUv - uvOffset.xy);
+					vec4 c3 = texture2D( maskTexture, vUv + uvOffset.yw);
+					vec4 c4 = texture2D( maskTexture, vUv - uvOffset.yw);
+					float diff1 = (c1.r - c2.r)*0.5;
+					float diff2 = (c3.r - c4.r)*0.5;
+					float d = length( vec2(diff1, diff2) );
+					float a1 = min(c1.g, c2.g);
+					float a2 = min(c3.g, c4.g);
+					float visibilityFactor = min(a1, a2);
+					vec3 edgeColor = 1.0 - visibilityFactor > 0.001 ? visibleEdgeColor : hiddenEdgeColor;
+					gl_FragColor = vec4(edgeColor, 1.0) * vec4(d);
+				}`
+			} );
+
+		}
+
+		getSeperableBlurMaterial( maxRadius ) {
+
+			return new THREE.ShaderMaterial( {
+				defines: {
+					'MAX_RADIUS': maxRadius
+				},
+				uniforms: {
+					'colorTexture': {
+						value: null
+					},
+					'texSize': {
+						value: new THREE.Vector2( 0.5, 0.5 )
+					},
+					'direction': {
+						value: new THREE.Vector2( 0.5, 0.5 )
+					},
+					'kernelRadius': {
+						value: 1.0
+					}
+				},
+				vertexShader: `varying vec2 vUv;
+
+				void main() {
+					vUv = uv;
+					gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+				}`,
+				fragmentShader: `#include <common>
+				varying vec2 vUv;
+				uniform sampler2D colorTexture;
+				uniform vec2 texSize;
+				uniform vec2 direction;
+				uniform float kernelRadius;
+
+				float gaussianPdf(in float x, in float sigma) {
+					return 0.39894 * exp( -0.5 * x * x/( sigma * sigma))/sigma;
+				}
+
+				void main() {
+					vec2 invSize = 1.0 / texSize;
+					float weightSum = gaussianPdf(0.0, kernelRadius);
+					vec4 diffuseSum = texture2D( colorTexture, vUv) * weightSum;
+					vec2 delta = direction * invSize * kernelRadius/float(MAX_RADIUS);
+					vec2 uvOffset = delta;
+					for( int i = 1; i <= MAX_RADIUS; i ++ ) {
+						float w = gaussianPdf(uvOffset.x, kernelRadius);
+						vec4 sample1 = texture2D( colorTexture, vUv + uvOffset);
+						vec4 sample2 = texture2D( colorTexture, vUv - uvOffset);
+						diffuseSum += ((sample1 + sample2) * w);
+						weightSum += (2.0 * w);
+						uvOffset += delta;
+					}
+					gl_FragColor = diffuseSum/weightSum;
+				}`
+			} );
+
+		}
+
+		getOverlayMaterial() {
+
+			return new THREE.ShaderMaterial( {
+				uniforms: {
+					'maskTexture': {
+						value: null
+					},
+					'edgeTexture1': {
+						value: null
+					},
+					'edgeTexture2': {
+						value: null
+					},
+					'patternTexture': {
+						value: null
+					},
+					'edgeStrength': {
+						value: 1.0
+					},
+					'edgeGlow': {
+						value: 1.0
+					},
+					'usePatternTexture': {
+						value: 0.0
+					}
+				},
+				vertexShader: `varying vec2 vUv;
+
+				void main() {
+					vUv = uv;
+					gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+				}`,
+				fragmentShader: `varying vec2 vUv;
+
+				uniform sampler2D maskTexture;
+				uniform sampler2D edgeTexture1;
+				uniform sampler2D edgeTexture2;
+				uniform sampler2D patternTexture;
+				uniform float edgeStrength;
+				uniform float edgeGlow;
+				uniform bool usePatternTexture;
+
+				void main() {
+					vec4 edgeValue1 = texture2D(edgeTexture1, vUv);
+					vec4 edgeValue2 = texture2D(edgeTexture2, vUv);
+					vec4 maskColor = texture2D(maskTexture, vUv);
+					vec4 patternColor = texture2D(patternTexture, 6.0 * vUv);
+					float visibilityFactor = 1.0 - maskColor.g > 0.0 ? 1.0 : 0.5;
+					vec4 edgeValue = edgeValue1 + edgeValue2 * edgeGlow;
+					vec4 finalColor = edgeStrength * maskColor.r * edgeValue;
+					if(usePatternTexture)
+						finalColor += + visibilityFactor * (1.0 - maskColor.r) * (1.0 - patternColor.r);
+					gl_FragColor = finalColor;
+				}`,
+				blending: THREE.AdditiveBlending,
+				depthTest: false,
+				depthWrite: false,
+				transparent: true
+			} );
+
+		}
+
+	}
+
+	OutlinePass.BlurDirectionX = new THREE.Vector2( 1.0, 0.0 );
+	OutlinePass.BlurDirectionY = new THREE.Vector2( 0.0, 1.0 );
+
+	THREE.OutlinePass = OutlinePass;
+
+} )();
+
+}
+</script>
+<script>
+/* three-mesh-bvh 0.5.24 (https://github.com/gkjohnson/three-mesh-bvh), minified.
+   MIT License, Copyright (c) 2018 Garrett Johnson. Makes tapping detailed 3D shapes much faster. */
+if(typeof THREE!=='undefined'){
+!function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports,require("three")):"function"==typeof define&&define.amd?define(["exports","three"],e):e((t="undefined"!=typeof globalThis?globalThis:t||self).MeshBVHLib=t.MeshBVHLib||{},t.THREE)}(this,(function(t,e){"use strict";const n=0,o=1,r=2,i=1.25,s=1,a=32,c=65535,u=Math.pow(2,-24);class l{constructor(){}}function d(t,e,n){return n.min.x=e[t],n.min.y=e[t+1],n.min.z=e[t+2],n.max.x=e[t+3],n.max.y=e[t+4],n.max.z=e[t+5],n}function f(t){let e=-1,n=-1/0;for(let o=0;o<3;o++){const r=t[o+3]-t[o];r>n&&(n=r,e=o)}return e}function h(t,e){e.set(t)}function p(t,e,n){let o,r;for(let i=0;i<3;i++){const s=i+3;o=t[i],r=e[i],n[i]=o<r?o:r,o=t[s],r=e[s],n[s]=o>r?o:r}}function m(t,e,n){for(let o=0;o<3;o++){const r=e[t+2*o],i=e[t+2*o+1],s=r-i,a=r+i;s<n[o]&&(n[o]=s),a>n[o+3]&&(n[o+3]=a)}}function y(t){const e=t[3]-t[0],n=t[4]-t[1],o=t[5]-t[2];return 2*(e*n+n*o+o*e)}function x(t,e,n,o,r=null){let i=1/0,s=1/0,a=1/0,c=-1/0,u=-1/0,l=-1/0,d=1/0,f=1/0,h=1/0,p=-1/0,m=-1/0,y=-1/0;const x=null!==r;for(let o=6*e,r=6*(e+n);o<r;o+=6){const e=t[o+0],n=t[o+1],r=e-n,g=e+n;r<i&&(i=r),g>c&&(c=g),x&&e<d&&(d=e),x&&e>p&&(p=e);const b=t[o+2],v=t[o+3],w=b-v,B=b+v;w<s&&(s=w),B>u&&(u=B),x&&b<f&&(f=b),x&&b>m&&(m=b);const T=t[o+4],A=t[o+5],M=T-A,I=T+A;M<a&&(a=M),I>l&&(l=I),x&&T<h&&(h=T),x&&T>y&&(y=T)}o[0]=i,o[1]=s,o[2]=a,o[3]=c,o[4]=u,o[5]=l,x&&(r[0]=d,r[1]=f,r[2]=h,r[3]=p,r[4]=m,r[5]=y)}const g=32,b=(t,e)=>t.candidate-e.candidate,v=new Array(g).fill().map((()=>({count:0,bounds:new Float32Array(6),rightCacheBounds:new Float32Array(6),leftCacheBounds:new Float32Array(6),candidate:0}))),w=new Float32Array(6);function B(t,a){function c(t){F&&F(t/D)}function d(e,a,u,B=null,F=0){if(!z&&F>=I&&(z=!0,P&&(console.warn(`MeshBVH: Max depth of ${I} reached when generating BVH. Consider increasing maxDepth.`),console.warn(t))),u<=S||F>=I)return c(a+u),e.offset=a,e.count=u,e;const D=function(t,e,a,c,u,l){let d=-1,x=0;if(l===n)d=f(e),-1!==d&&(x=(e[d]+e[d+3])/2);else if(l===o)d=f(t),-1!==d&&(x=function(t,e,n,o){let r=0;for(let i=e,s=e+n;i<s;i++)r+=t[6*i+2*o];return r/n}(a,c,u,d));else if(l===r){const n=y(t);let o=i*u;const r=6*c,l=6*(c+u);for(let t=0;t<3;t++){const c=e[t],f=(e[t+3]-c)/g;if(u<g/4){const e=[...v];e.length=u;let c=0;for(let n=r;n<l;n+=6,c++){const o=e[c];o.candidate=a[n+2*t],o.count=0;const{bounds:r,leftCacheBounds:i,rightCacheBounds:s}=o;for(let t=0;t<3;t++)s[t]=1/0,s[t+3]=-1/0,i[t]=1/0,i[t+3]=-1/0,r[t]=1/0,r[t+3]=-1/0;m(n,a,r)}e.sort(b);let f=u;for(let t=0;t<f;t++){const n=e[t];for(;t+1<f&&e[t+1].candidate===n.candidate;)e.splice(t+1,1),f--}for(let n=r;n<l;n+=6){const o=a[n+2*t];for(let t=0;t<f;t++){const r=e[t];o>=r.candidate?m(n,a,r.rightCacheBounds):(m(n,a,r.leftCacheBounds),r.count++)}}for(let r=0;r<f;r++){const a=e[r],c=a.count,l=u-a.count,f=a.leftCacheBounds,h=a.rightCacheBounds;let p=0;0!==c&&(p=y(f)/n);let m=0;0!==l&&(m=y(h)/n);const g=s+i*(p*c+m*l);g<o&&(d=t,o=g,x=a.candidate)}}else{for(let t=0;t<g;t++){const e=v[t];e.count=0,e.candidate=c+f+t*f;const n=e.bounds;for(let t=0;t<3;t++)n[t]=1/0,n[t+3]=-1/0}for(let e=r;e<l;e+=6){let n=~~((a[e+2*t]-c)/f);n>=g&&(n=g-1);const o=v[n];o.count++,m(e,a,o.bounds)}const e=v[g-1];h(e.bounds,e.rightCacheBounds);for(let t=g-2;t>=0;t--){const e=v[t],n=v[t+1];p(e.bounds,n.rightCacheBounds,e.rightCacheBounds)}let b=0;for(let e=0;e<g-1;e++){const r=v[e],a=r.count,c=r.bounds,l=v[e+1].rightCacheBounds;0!==a&&(0===b?h(c,w):p(c,w,w)),b+=a;let f=0,m=0;0!==b&&(f=y(w)/n);const g=u-b;0!==g&&(m=y(l)/n);const B=s+i*(f*b+m*g);B<o&&(d=t,o=B,x=r.candidate)}}}}else console.warn(`MeshBVH: Invalid build strategy value ${l} used.`);return{axis:d,pos:x}}(e.boundingData,B,A,a,u,V);if(-1===D.axis)return c(a+u),e.offset=a,e.count=u,e;const N=function(t,e,n,o,r){let i=n,s=n+o-1;const a=r.pos,c=2*r.axis;for(;;){for(;i<=s&&e[6*i+c]<a;)i++;for(;i<=s&&e[6*s+c]>=a;)s--;if(!(i<s))return i;for(let n=0;n<3;n++){let o=t[3*i+n];t[3*i+n]=t[3*s+n],t[3*s+n]=o;let r=e[6*i+2*n+0];e[6*i+2*n+0]=e[6*s+2*n+0],e[6*s+2*n+0]=r;let a=e[6*i+2*n+1];e[6*i+2*n+1]=e[6*s+2*n+1],e[6*s+2*n+1]=a}i++,s--}}(M,A,a,u,D);if(N===a||N===a+u)c(a+u),e.offset=a,e.count=u;else{e.splitAxis=D.axis;const t=new l,n=a,o=N-a;e.left=t,t.boundingData=new Float32Array(6),x(A,n,o,t.boundingData,T),d(t,n,o,T,F+1);const r=new l,i=N,s=u-o;e.right=r,r.boundingData=new Float32Array(6),x(A,i,s,r.boundingData,T),d(r,i,s,T,F+1)}return e}!function(t,n){if(!t.index){const o=t.attributes.position.count,r=n.useSharedArrayBuffer?SharedArrayBuffer:ArrayBuffer;let i;i=o>65535?new Uint32Array(new r(4*o)):new Uint16Array(new r(2*o)),t.setIndex(new e.BufferAttribute(i,1));for(let t=0;t<o;t++)i[t]=t}}(t,a);const B=new Float32Array(6),T=new Float32Array(6),A=function(t,e){const n=t.attributes.position,o=t.index.array,r=o.length/3,i=new Float32Array(6*r),s=n.normalized,a=n.array,c=n.offset||0;let l=3;n.isInterleavedBufferAttribute&&(l=n.data.stride);const d=["getX","getY","getZ"];for(let t=0;t<r;t++){const r=3*t,f=6*t;let h,p,m;s?(h=o[r+0],p=o[r+1],m=o[r+2]):(h=o[r+0]*l+c,p=o[r+1]*l+c,m=o[r+2]*l+c);for(let t=0;t<3;t++){let o,r,c;s?(o=n[d[t]](h),r=n[d[t]](p),c=n[d[t]](m)):(o=a[h+t],r=a[p+t],c=a[m+t]);let l=o;r<l&&(l=r),c<l&&(l=c);let y=o;r>y&&(y=r),c>y&&(y=c);const x=(y-l)/2,g=2*t;i[f+g+0]=l+x,i[f+g+1]=x+(Math.abs(l)+x)*u,l<e[t]&&(e[t]=l),y>e[t+3]&&(e[t+3]=y)}}return i}(t,B),M=t.index.array,I=a.maxDepth,P=a.verbose,S=a.maxLeafTris,V=a.strategy,F=a.onProgress,D=t.index.count/3;let z=!1;const N=[],U=function(t){if(!t.groups||!t.groups.length)return[{offset:0,count:t.index.count/3}];const e=[],n=new Set;for(const e of t.groups)n.add(e.start),n.add(e.start+e.count);const o=Array.from(n.values()).sort(((t,e)=>t-e));for(let t=0;t<o.length-1;t++){const n=o[t],r=o[t+1];e.push({offset:n/3,count:(r-n)/3})}return e}(t);if(1===U.length){const t=U[0],e=new l;e.boundingData=B,function(t,e,n,o){let r=1/0,i=1/0,s=1/0,a=-1/0,c=-1/0,u=-1/0;for(let o=6*e,l=6*(e+n);o<l;o+=6){const e=t[o+0];e<r&&(r=e),e>a&&(a=e);const n=t[o+2];n<i&&(i=n),n>c&&(c=n);const l=t[o+4];l<s&&(s=l),l>u&&(u=l)}o[0]=r,o[1]=i,o[2]=s,o[3]=a,o[4]=c,o[5]=u}(A,t.offset,t.count,T),d(e,t.offset,t.count,T),N.push(e)}else for(let t of U){const e=new l;e.boundingData=new Float32Array(6),x(A,t.offset,t.count,e.boundingData,T),d(e,t.offset,t.count,T),N.push(e)}return N}class T{constructor(){this.min=1/0,this.max=-1/0}setFromPointsField(t,e){let n=1/0,o=-1/0;for(let r=0,i=t.length;r<i;r++){const i=t[r][e];n=i<n?i:n,o=i>o?i:o}this.min=n,this.max=o}setFromPoints(t,e){let n=1/0,o=-1/0;for(let r=0,i=e.length;r<i;r++){const i=e[r],s=t.dot(i);n=s<n?s:n,o=s>o?s:o}this.min=n,this.max=o}isSeparated(t){return this.min>t.max||t.min>this.max}}T.prototype.setFromBox=function(){const t=new e.Vector3;return function(e,n){const o=n.min,r=n.max;let i=1/0,s=-1/0;for(let n=0;n<=1;n++)for(let a=0;a<=1;a++)for(let c=0;c<=1;c++){t.x=o.x*n+r.x*(1-n),t.y=o.y*a+r.y*(1-a),t.z=o.z*c+r.z*(1-c);const u=e.dot(t);i=Math.min(u,i),s=Math.max(u,s)}this.min=i,this.max=s}}();!function(){const t=new T}();const A=function(){const t=new e.Vector3,n=new e.Vector3,o=new e.Vector3;return function(e,r,i){const s=e.start,a=t,c=r.start,u=n;o.subVectors(s,c),t.subVectors(e.end,e.start),n.subVectors(r.end,r.start);const l=o.dot(u),d=u.dot(a),f=u.dot(u),h=o.dot(a),p=a.dot(a)*f-d*d;let m,y;m=0!==p?(l*d-h*f)/p:0,y=(l+m*d)/f,i.x=m,i.y=y}}(),M=function(){const t=new e.Vector2,n=new e.Vector3,o=new e.Vector3;return function(e,r,i,s){A(e,r,t);let a=t.x,c=t.y;if(a>=0&&a<=1&&c>=0&&c<=1)return e.at(a,i),void r.at(c,s);if(a>=0&&a<=1)return c<0?r.at(0,s):r.at(1,s),void e.closestPointToPoint(s,!0,i);if(c>=0&&c<=1)return a<0?e.at(0,i):e.at(1,i),void r.closestPointToPoint(i,!0,s);{let t,u;t=a<0?e.start:e.end,u=c<0?r.start:r.end;const l=n,d=o;return e.closestPointToPoint(u,!0,n),r.closestPointToPoint(t,!0,o),l.distanceToSquared(u)<=d.distanceToSquared(t)?(i.copy(l),void s.copy(u)):(i.copy(t),void s.copy(d))}}}(),I=function(){const t=new e.Vector3,n=new e.Vector3,o=new e.Plane,r=new e.Line3;return function(e,i){const{radius:s,center:a}=e,{a:c,b:u,c:l}=i;r.start=c,r.end=u;if(r.closestPointToPoint(a,!0,t).distanceTo(a)<=s)return!0;r.start=c,r.end=l;if(r.closestPointToPoint(a,!0,t).distanceTo(a)<=s)return!0;r.start=u,r.end=l;if(r.closestPointToPoint(a,!0,t).distanceTo(a)<=s)return!0;const d=i.getPlane(o);if(Math.abs(d.distanceToPoint(a))<=s){const t=d.projectPoint(a,n);if(i.containsPoint(t))return!0}return!1}}();function P(t){return Math.abs(t)<1e-15}class S extends e.Triangle{constructor(...t){super(...t),this.isExtendedTriangle=!0,this.satAxes=new Array(4).fill().map((()=>new e.Vector3)),this.satBounds=new Array(4).fill().map((()=>new T)),this.points=[this.a,this.b,this.c],this.sphere=new e.Sphere,this.plane=new e.Plane,this.needsUpdate=!0}intersectsSphere(t){return I(t,this)}update(){const t=this.a,e=this.b,n=this.c,o=this.points,r=this.satAxes,i=this.satBounds,s=r[0],a=i[0];this.getNormal(s),a.setFromPoints(s,o);const c=r[1],u=i[1];c.subVectors(t,e),u.setFromPoints(c,o);const l=r[2],d=i[2];l.subVectors(e,n),d.setFromPoints(l,o);const f=r[3],h=i[3];f.subVectors(n,t),h.setFromPoints(f,o),this.sphere.setFromPoints(this.points),this.plane.setFromNormalAndCoplanarPoint(s,t),this.needsUpdate=!1}}S.prototype.closestPointToSegment=function(){const t=new e.Vector3,n=new e.Vector3,o=new e.Line3;return function(e,r=null,i=null){const{start:s,end:a}=e,c=this.points;let u,l=1/0;for(let s=0;s<3;s++){const a=(s+1)%3;o.start.copy(c[s]),o.end.copy(c[a]),M(o,e,t,n),u=t.distanceToSquared(n),u<l&&(l=u,r&&r.copy(t),i&&i.copy(n))}return this.closestPointToPoint(s,t),u=s.distanceToSquared(t),u<l&&(l=u,r&&r.copy(t),i&&i.copy(s)),this.closestPointToPoint(a,t),u=a.distanceToSquared(t),u<l&&(l=u,r&&r.copy(t),i&&i.copy(a)),Math.sqrt(l)}}(),S.prototype.intersectsTriangle=function(){const t=new S,n=new Array(3),o=new Array(3),r=new T,i=new T,s=new e.Vector3,a=new e.Vector3,c=new e.Vector3,u=new e.Vector3,l=new e.Line3,d=new e.Line3,f=new e.Line3;return function(e,h=null,p=!1){this.needsUpdate&&this.update(),e.isExtendedTriangle?e.needsUpdate&&e.update():(t.copy(e),t.update(),e=t);const m=this.plane,y=e.plane;if(Math.abs(m.normal.dot(y.normal))>1-1e-10){const t=this.satBounds,a=this.satAxes;o[0]=e.a,o[1]=e.b,o[2]=e.c;for(let e=0;e<4;e++){const n=t[e],i=a[e];if(r.setFromPoints(i,o),n.isSeparated(r))return!1}const c=e.satBounds,u=e.satAxes;n[0]=this.a,n[1]=this.b,n[2]=this.c;for(let t=0;t<4;t++){const e=c[t],o=u[t];if(r.setFromPoints(o,n),e.isSeparated(r))return!1}for(let t=0;t<4;t++){const e=a[t];for(let t=0;t<4;t++){const a=u[t];if(s.crossVectors(e,a),r.setFromPoints(s,n),i.setFromPoints(s,o),r.isSeparated(i))return!1}}return h&&(p||console.warn("ExtendedTriangle.intersectsTriangle: Triangles are coplanar which does not support an output edge. Setting edge to 0, 0, 0."),h.start.set(0,0,0),h.end.set(0,0,0)),!0}{const t=this.points;let n=!1,o=0;for(let e=0;e<3;e++){const r=t[e],i=t[(e+1)%3];l.start.copy(r),l.end.copy(i),l.delta(a);const s=n?d.start:d.end,c=P(y.distanceToPoint(r));if(P(y.normal.dot(a))&&c){d.copy(l),o=2;break}if((y.intersectLine(l,s)||c)&&!P(s.distanceTo(i))){if(o++,n)break;n=!0}}if(1===o&&e.containsPoint(d.end))return h&&(h.start.copy(d.end),h.end.copy(d.end)),!0;if(2!==o)return!1;const r=e.points;let i=!1,s=0;for(let t=0;t<3;t++){const e=r[t],n=r[(t+1)%3];l.start.copy(e),l.end.copy(n),l.delta(c);const o=i?f.start:f.end,a=P(m.distanceToPoint(e));if(P(m.normal.dot(c))&&a){f.copy(l),s=2;break}if((m.intersectLine(l,o)||a)&&!P(o.distanceTo(n))){if(s++,i)break;i=!0}}if(1===s&&this.containsPoint(f.end))return h&&(h.start.copy(f.end),h.end.copy(f.end)),!0;if(2!==s)return!1;if(d.delta(a),f.delta(c),a.dot(c)<0){let t=f.start;f.start=f.end,f.end=t}const p=d.start.dot(a),x=d.end.dot(a),g=f.start.dot(a),b=f.end.dot(a);return(p===b||g===x||x<g!==p<b)&&(h&&(u.subVectors(d.start,f.start),u.dot(a)>0?h.start.copy(d.start):h.start.copy(f.start),u.subVectors(d.end,f.end),u.dot(a)<0?h.end.copy(d.end):h.end.copy(f.end)),!0)}}}(),S.prototype.distanceToPoint=function(){const t=new e.Vector3;return function(e){return this.closestPointToPoint(e,t),e.distanceTo(t)}}(),S.prototype.distanceToTriangle=function(){const t=new e.Vector3,n=new e.Vector3,o=["a","b","c"],r=new e.Line3,i=new e.Line3;return function(e,s=null,a=null){const c=s||a?r:null;if(this.intersectsTriangle(e,c))return(s||a)&&(s&&c.getCenter(s),a&&c.getCenter(a)),0;let u=1/0;for(let n=0;n<3;n++){let r;const i=o[n],c=e[i];this.closestPointToPoint(c,t),r=c.distanceToSquared(t),r<u&&(u=r,s&&s.copy(t),a&&a.copy(c));const l=this[i];e.closestPointToPoint(l,t),r=l.distanceToSquared(t),r<u&&(u=r,s&&s.copy(l),a&&a.copy(t))}for(let c=0;c<3;c++){const l=o[c],d=o[(c+1)%3];r.set(this[l],this[d]);for(let c=0;c<3;c++){const l=o[c],d=o[(c+1)%3];i.set(e[l],e[d]),M(r,i,t,n);const f=t.distanceToSquared(n);f<u&&(u=f,s&&s.copy(t),a&&a.copy(n))}}return Math.sqrt(u)}}();class V{constructor(t,n,o){this.isOrientedBox=!0,this.min=new e.Vector3,this.max=new e.Vector3,this.matrix=new e.Matrix4,this.invMatrix=new e.Matrix4,this.points=new Array(8).fill().map((()=>new e.Vector3)),this.satAxes=new Array(3).fill().map((()=>new e.Vector3)),this.satBounds=new Array(3).fill().map((()=>new T)),this.alignedSatBounds=new Array(3).fill().map((()=>new T)),this.needsUpdate=!1,t&&this.min.copy(t),n&&this.max.copy(n),o&&this.matrix.copy(o)}set(t,e,n){this.min.copy(t),this.max.copy(e),this.matrix.copy(n),this.needsUpdate=!0}copy(t){this.min.copy(t.min),this.max.copy(t.max),this.matrix.copy(t.matrix),this.needsUpdate=!0}}V.prototype.update=function(){const t=this.matrix,e=this.min,n=this.max,o=this.points;for(let r=0;r<=1;r++)for(let i=0;i<=1;i++)for(let s=0;s<=1;s++){const a=o[1*r|2*i|4*s];a.x=r?n.x:e.x,a.y=i?n.y:e.y,a.z=s?n.z:e.z,a.applyMatrix4(t)}const r=this.satBounds,i=this.satAxes,s=o[0];for(let t=0;t<3;t++){const e=i[t],n=r[t],a=o[1<<t];e.subVectors(s,a),n.setFromPoints(e,o)}const a=this.alignedSatBounds;a[0].setFromPointsField(o,"x"),a[1].setFromPointsField(o,"y"),a[2].setFromPointsField(o,"z"),this.invMatrix.copy(this.matrix).invert(),this.needsUpdate=!1},V.prototype.intersectsBox=function(){const t=new T;return function(e){this.needsUpdate&&this.update();const n=e.min,o=e.max,r=this.satBounds,i=this.satAxes,s=this.alignedSatBounds;if(t.min=n.x,t.max=o.x,s[0].isSeparated(t))return!1;if(t.min=n.y,t.max=o.y,s[1].isSeparated(t))return!1;if(t.min=n.z,t.max=o.z,s[2].isSeparated(t))return!1;for(let n=0;n<3;n++){const o=i[n],s=r[n];if(t.setFromBox(o,e),s.isSeparated(t))return!1}return!0}}(),V.prototype.intersectsTriangle=function(){const t=new S,n=new Array(3),o=new T,r=new T,i=new e.Vector3;return function(e){this.needsUpdate&&this.update(),e.isExtendedTriangle?e.needsUpdate&&e.update():(t.copy(e),t.update(),e=t);const s=this.satBounds,a=this.satAxes;n[0]=e.a,n[1]=e.b,n[2]=e.c;for(let t=0;t<3;t++){const e=s[t],r=a[t];if(o.setFromPoints(r,n),e.isSeparated(o))return!1}const c=e.satBounds,u=e.satAxes,l=this.points;for(let t=0;t<3;t++){const e=c[t],n=u[t];if(o.setFromPoints(n,l),e.isSeparated(o))return!1}for(let t=0;t<3;t++){const e=a[t];for(let t=0;t<4;t++){const s=u[t];if(i.crossVectors(e,s),o.setFromPoints(i,n),r.setFromPoints(i,l),o.isSeparated(r))return!1}}return!0}}(),V.prototype.closestPointToPoint=function(t,e){return this.needsUpdate&&this.update(),e.copy(t).applyMatrix4(this.invMatrix).clamp(this.min,this.max).applyMatrix4(this.matrix),e},V.prototype.distanceToPoint=function(){const t=new e.Vector3;return function(e){return this.closestPointToPoint(e,t),e.distanceTo(t)}}(),V.prototype.distanceToBox=function(){const t=["x","y","z"],n=new Array(12).fill().map((()=>new e.Line3)),o=new Array(12).fill().map((()=>new e.Line3)),r=new e.Vector3,i=new e.Vector3;return function(e,s=0,a=null,c=null){if(this.needsUpdate&&this.update(),this.intersectsBox(e))return(a||c)&&(e.getCenter(i),this.closestPointToPoint(i,r),e.closestPointToPoint(r,i),a&&a.copy(r),c&&c.copy(i)),0;const u=s*s,l=e.min,d=e.max,f=this.points;let h=1/0;for(let t=0;t<8;t++){const e=f[t];i.copy(e).clamp(l,d);const n=e.distanceToSquared(i);if(n<h&&(h=n,a&&a.copy(e),c&&c.copy(i),n<u))return Math.sqrt(n)}let p=0;for(let e=0;e<3;e++)for(let r=0;r<=1;r++)for(let i=0;i<=1;i++){const s=(e+1)%3,a=(e+2)%3,c=1<<e|r<<s|i<<a,u=f[r<<s|i<<a],h=f[c];n[p].set(u,h);const m=t[e],y=t[s],x=t[a],g=o[p],b=g.start,v=g.end;b[m]=l[m],b[y]=r?l[y]:d[y],b[x]=i?l[x]:d[y],v[m]=d[m],v[y]=r?l[y]:d[y],v[x]=i?l[x]:d[y],p++}for(let t=0;t<=1;t++)for(let e=0;e<=1;e++)for(let n=0;n<=1;n++){i.x=t?d.x:l.x,i.y=e?d.y:l.y,i.z=n?d.z:l.z,this.closestPointToPoint(i,r);const o=i.distanceToSquared(r);if(o<h&&(h=o,a&&a.copy(r),c&&c.copy(i),o<u))return Math.sqrt(o)}for(let t=0;t<12;t++){const e=n[t];for(let t=0;t<12;t++){const n=o[t];M(e,n,r,i);const s=r.distanceToSquared(i);if(s<h&&(h=s,a&&a.copy(r),c&&c.copy(i),s<u))return Math.sqrt(s)}}return Math.sqrt(h)}}();const F=new e.Vector3,D=new e.Vector3,z=new e.Vector3,N=new e.Vector2,U=new e.Vector2,E=new e.Vector2,_=new e.Vector3;function k(t,n,o,r,i,s,a){F.fromBufferAttribute(n,r),D.fromBufferAttribute(n,i),z.fromBufferAttribute(n,s);const c=function(t,n,o,r,i,s){let a;return a=s===e.BackSide?t.intersectTriangle(r,o,n,!0,i):t.intersectTriangle(n,o,r,s!==e.DoubleSide,i),null===a?null:{distance:t.origin.distanceTo(i),point:i.clone()}}(t,F,D,z,_,a);if(c){o&&(N.fromBufferAttribute(o,r),U.fromBufferAttribute(o,i),E.fromBufferAttribute(o,s),c.uv=e.Triangle.getUV(_,F,D,z,N,U,E,new e.Vector2));const t={a:r,b:i,c:s,normal:new e.Vector3,materialIndex:0};e.Triangle.getNormal(F,D,z,t.normal),c.face=t,c.faceIndex=r}return c}function H(t,e,n,o,r){const i=3*o,s=t.index.getX(i),a=t.index.getX(i+1),c=t.index.getX(i+2),u=k(n,t.attributes.position,t.attributes.uv,s,a,c,e);return u?(u.faceIndex=o,r&&r.push(u),u):null}function R(t,e,n){return null===t?null:(t.point.applyMatrix4(e.matrixWorld),t.distance=t.point.distanceTo(n.ray.origin),t.object=e,t.distance<n.near||t.distance>n.far?null:t)}function q(t,e,n,o){const r=t.a,i=t.b,s=t.c;let a=e,c=e+1,u=e+2;n&&(a=n.getX(e),c=n.getX(e+1),u=n.getX(e+2)),r.x=o.getX(a),r.y=o.getY(a),r.z=o.getZ(a),i.x=o.getX(c),i.y=o.getY(c),i.z=o.getZ(c),s.x=o.getX(u),s.y=o.getY(u),s.z=o.getZ(u)}function G(t,e,n,o,r,i,s){const a=n.index,c=n.attributes.position;for(let n=t,u=e+t;n<u;n++)if(q(s,3*n,a,c),s.needsUpdate=!0,o(s,n,r,i))return!0;return!1}const C=new e.Vector3,O=new e.Vector3,L=new e.Vector3,W=new e.Vector2,X=new e.Vector2,Y=new e.Vector2;class j{constructor(t){this._getNewPrimitive=t,this._primitives=[]}getPrimitive(){const t=this._primitives;return 0===t.length?this._getNewPrimitive():t.pop()}releasePrimitive(t){this._primitives.push(t)}}function Z(t,e){return 65535===e[t+15]}function $(t,e){return e[t+6]}function J(t,e){return e[t+14]}function K(t){return t+8}function Q(t,e){return e[t+6]}function tt(t,e){return e[t+7]}const et=new e.Box3,nt=new e.Vector3,ot=["x","y","z"];function rt(t,e,n,o,r){let i=2*t,s=dt,a=ft,c=ht;if(Z(i,a)){!function(t,e,n,o,r,i){for(let s=o,a=o+r;s<a;s++)H(t,e,n,s,i)}(e,n,o,$(t,c),J(i,a),r)}else{const i=K(t);ct(i,s,o,nt)&&rt(i,e,n,o,r);const a=Q(t,c);ct(a,s,o,nt)&&rt(a,e,n,o,r)}}function it(t,e,n,o){let r=2*t,i=dt,s=ft,a=ht;if(Z(r,s)){return function(t,e,n,o,r){let i=1/0,s=null;for(let a=o,c=o+r;a<c;a++){const o=H(t,e,n,a);o&&o.distance<i&&(s=o,i=o.distance)}return s}(e,n,o,$(t,a),J(r,s))}{const r=tt(t,a),s=ot[r],c=o.direction[s]>=0;let u,l;c?(u=K(t),l=Q(t,a)):(u=Q(t,a),l=K(t));const d=ct(u,i,o,nt)?it(u,e,n,o):null;if(d){const t=d.point[s];if(c?t<=i[l+r]:t>=i[l+r+3])return d}const f=ct(l,i,o,nt)?it(l,e,n,o):null;return d&&f?d.distance<=f.distance?d:f:d||f||null}}const st=function(){let t,n;const o=[],r=new j((()=>new e.Box3));return function(...e){t=r.getPrimitive(),n=r.getPrimitive(),o.push(t,n);const s=i(...e);r.releasePrimitive(t),r.releasePrimitive(n),o.pop(),o.pop();const a=o.length;return a>0&&(n=o[a-1],t=o[a-2]),s};function i(e,o,r,s,a=null,c=0,u=0){function l(t){let e=2*t,n=ft,o=ht;for(;!Z(e,n);)e=2*(t=K(t));return $(t,o)}function f(t){let e=2*t,n=ft,o=ht;for(;!Z(e,n);)e=2*(t=Q(t,o));return $(t,o)+J(e,n)}let h=2*e,p=dt,m=ft,y=ht;if(Z(h,m)){const n=$(e,y),o=J(h,m);return d(e,p,t),s(n,o,!1,u,c+e,t)}{const h=K(e),x=Q(e,y);let g,b,v,w,B=h,T=x;if(a&&(v=t,w=n,d(B,p,v),d(T,p,w),g=a(v),b=a(w),b<g)){B=x,T=h;const t=g;g=b,b=t,v=w}v||(v=t,d(B,p,v));const A=r(v,Z(2*B,m),g,u+1,c+B);let M;if(2===A){const t=l(B);M=s(t,f(B)-t,!0,u+1,c+B,v)}else M=A&&i(B,o,r,s,a,c,u+1);if(M)return!0;w=n,d(T,p,w);const I=r(w,Z(2*T,m),b,u+1,c+T);let P;if(2===I){const t=l(T);P=s(t,f(T)-t,!0,u+1,c+T,w)}else P=I&&i(T,o,r,s,a,c,u+1);return!!P}}}(),at=function(){const t=new S,n=new S,o=new e.Matrix4,r=new V,i=new V;return function e(s,a,c,u,l=null){let f=2*s,h=dt,p=ft,m=ht;null===l&&(c.boundingBox||c.computeBoundingBox(),r.set(c.boundingBox.min,c.boundingBox.max,u),l=r);if(!Z(f,p)){const t=s+8,n=m[s+6];d(t,h,et);if(l.intersectsBox(et)&&e(t,a,c,u,l))return!0;d(n,h,et);return!!(l.intersectsBox(et)&&e(n,a,c,u,l))}{const e=a,r=e.index,l=e.attributes.position,y=c.index,x=c.attributes.position,g=$(s,m),b=J(f,p);if(o.copy(u).invert(),c.boundsTree){d(s,h,i),i.matrix.copy(o),i.needsUpdate=!0;return c.boundsTree.shapecast({intersectsBounds:t=>i.intersectsBox(t),intersectsTriangle:t=>{t.a.applyMatrix4(u),t.b.applyMatrix4(u),t.c.applyMatrix4(u),t.needsUpdate=!0;for(let e=3*g,o=3*(b+g);e<o;e+=3)if(q(n,e,r,l),n.needsUpdate=!0,t.intersectsTriangle(n))return!0;return!1}})}for(let e=3*g,i=b+3*g;e<i;e+=3){q(t,e,r,l),t.a.applyMatrix4(o),t.b.applyMatrix4(o),t.c.applyMatrix4(o),t.needsUpdate=!0;for(let e=0,o=y.count;e<o;e+=3)if(q(n,e,y,x),n.needsUpdate=!0,t.intersectsTriangle(n))return!0}}}}();function ct(t,e,n,o){return d(t,e,et),n.intersectBox(et,o)}const ut=[];let lt,dt,ft,ht;function pt(t){lt&&ut.push(lt),lt=t,dt=new Float32Array(t),ft=new Uint16Array(t),ht=new Uint32Array(t)}function mt(){lt=null,dt=null,ft=null,ht=null,ut.length&&pt(ut.pop())}const yt=Symbol("skip tree generation"),xt=new e.Box3,gt=new e.Box3,bt=new e.Matrix4,vt=new V,wt=new V,Bt=new e.Vector3,Tt=new e.Vector3,At=new e.Vector3,Mt=new e.Vector3,It=new e.Vector3,Pt=new e.Box3,St=new j((()=>new S));class Vt{static serialize(t,e={}){if(e.isBufferGeometry)return console.warn("MeshBVH.serialize: The arguments for the function have changed. See documentation for new signature."),Vt.serialize(arguments[0],{cloneBuffers:void 0===arguments[2]||arguments[2]});e={cloneBuffers:!0,...e};const n=t.geometry,o=t._roots,r=n.getIndex();let i;return i=e.cloneBuffers?{roots:o.map((t=>t.slice())),index:r.array.slice()}:{roots:o,index:r.array},i}static deserialize(t,n,o={}){if("boolean"==typeof o)return console.warn("MeshBVH.deserialize: The arguments for the function have changed. See documentation for new signature."),Vt.deserialize(arguments[0],arguments[1],{setIndex:void 0===arguments[2]||arguments[2]});o={setIndex:!0,...o};const{index:r,roots:i}=t,s=new Vt(n,{...o,[yt]:!0});if(s._roots=i,o.setIndex){const o=n.getIndex();if(null===o){const o=new e.BufferAttribute(t.index,1,!1);n.setIndex(o)}else o.array!==r&&(o.array.set(r),o.needsUpdate=!0)}return s}constructor(t,o={}){if(!t.isBufferGeometry)throw new Error("MeshBVH: Only BufferGeometries are supported.");if(t.index&&t.index.isInterleavedBufferAttribute)throw new Error("MeshBVH: InterleavedBufferAttribute is not supported for the index attribute.");if((o=Object.assign({strategy:n,maxDepth:40,maxLeafTris:10,verbose:!0,useSharedArrayBuffer:!1,setBoundingBox:!0,onProgress:null,[yt]:!1},o)).useSharedArrayBuffer&&"undefined"==typeof SharedArrayBuffer)throw new Error("MeshBVH: SharedArrayBuffer is not available.");this._roots=null,o[yt]||(this._roots=function(t,e){const n=B(t,e);let o,r,i;const s=[],u=e.useSharedArrayBuffer?SharedArrayBuffer:ArrayBuffer;for(let t=0;t<n.length;t++){const e=n[t];let c=l(e);const f=new u(a*c);o=new Float32Array(f),r=new Uint32Array(f),i=new Uint16Array(f),d(0,e),s.push(f)}return s;function l(t){return t.count?1:1+l(t.left)+l(t.right)}function d(t,e){const n=t/4,s=t/2,u=!!e.count,l=e.boundingData;for(let t=0;t<6;t++)o[n+t]=l[t];if(u){const o=e.offset,u=e.count;return r[n+6]=o,i[s+14]=u,i[s+15]=c,t+a}{const o=e.left,i=e.right,s=e.splitAxis;let c;if(c=d(t+a,o),c/4>Math.pow(2,32))throw new Error("MeshBVH: Cannot store child pointer greater than 32 bits.");return r[n+6]=c/4,c=d(c,i),r[n+7]=s,c}}}(t,o),!t.boundingBox&&o.setBoundingBox&&(t.boundingBox=this.getBoundingBox(new e.Box3))),this.geometry=t}refit(t=null){t&&Array.isArray(t)&&(t=new Set(t));const e=this.geometry,n=e.index.array,o=e.attributes.position;let r,i,s,a,u=0;const l=this._roots;for(let t=0,e=l.length;t<e;t++)r=l[t],i=new Uint32Array(r),s=new Uint16Array(r),a=new Float32Array(r),d(0,u),u+=r.byteLength;function d(e,r,u=!1){const l=2*e;if(s[l+15]===c){const t=i[e+6];let r=1/0,c=1/0,u=1/0,d=-1/0,f=-1/0,h=-1/0;for(let e=3*t,i=3*(t+s[l+14]);e<i;e++){const t=n[e],i=o.getX(t),s=o.getY(t),a=o.getZ(t);i<r&&(r=i),i>d&&(d=i),s<c&&(c=s),s>f&&(f=s),a<u&&(u=a),a>h&&(h=a)}return(a[e+0]!==r||a[e+1]!==c||a[e+2]!==u||a[e+3]!==d||a[e+4]!==f||a[e+5]!==h)&&(a[e+0]=r,a[e+1]=c,a[e+2]=u,a[e+3]=d,a[e+4]=f,a[e+5]=h,!0)}{const n=e+8,o=i[e+6],s=n+r,c=o+r;let l=u,f=!1,h=!1;t?l||(f=t.has(s),h=t.has(c),l=!f&&!h):(f=!0,h=!0);const p=l||h;let m=!1;(l||f)&&(m=d(n,r,l));let y=!1;p&&(y=d(o,r,l));const x=m||y;if(x)for(let t=0;t<3;t++){const r=n+t,i=o+t,s=a[r],c=a[r+3],u=a[i],l=a[i+3];a[e+t]=s<u?s:u,a[e+t+3]=c>l?c:l}return x}}}traverse(t,e=0){const n=this._roots[e],o=new Uint32Array(n),r=new Uint16Array(n);!function e(i,s=0){const a=2*i,u=r[a+15]===c;if(u){const e=o[i+6],c=r[a+14];t(s,u,new Float32Array(n,4*i,6),e,c)}else{const r=i+8,a=o[i+6],c=o[i+7];t(s,u,new Float32Array(n,4*i,6),c)||(e(r,s+1),e(a,s+1))}}(0)}raycast(t,n=e.FrontSide){const o=this._roots,r=this.geometry,i=[],s=n.isMaterial,a=Array.isArray(n),c=r.groups,u=s?n.side:n;for(let e=0,s=o.length;e<s;e++){const s=a?n[c[e].materialIndex].side:u,l=i.length;if(pt(o[e]),rt(0,r,s,t,i),mt(),a){const t=c[e].materialIndex;for(let e=l,n=i.length;e<n;e++)i[e].face.materialIndex=t}}return i}raycastFirst(t,n=e.FrontSide){const o=this._roots,r=this.geometry,i=n.isMaterial,s=Array.isArray(n);let a=null;const c=r.groups,u=i?n.side:n;for(let e=0,i=o.length;e<i;e++){const i=s?n[c[e].materialIndex].side:u;pt(o[e]);const l=it(0,r,i,t);mt(),null!=l&&(null==a||l.distance<a.distance)&&(a=l,s&&(l.face.materialIndex=c[e].materialIndex))}return a}intersectsGeometry(t,e){const n=this.geometry;let o=!1;for(const r of this._roots)if(pt(r),o=at(0,n,t,e),mt(),o)break;return o}shapecast(t,e,n){const o=this.geometry;if(t instanceof Function){if(e){const t=e;e=(e,n,o,r)=>{const i=3*n;return t(e,i,i+1,i+2,o,r)}}t={boundsTraverseOrder:n,intersectsBounds:t,intersectsTriangle:e,intersectsRange:null},console.warn("MeshBVH: Shapecast function signature has changed and now takes an object of callbacks as a second argument. See docs for new signature.")}const r=St.getPrimitive();let{boundsTraverseOrder:i,intersectsBounds:s,intersectsRange:a,intersectsTriangle:c}=t;if(a&&c){const t=a;a=(e,n,i,s,a)=>!!t(e,n,i,s,a)||G(e,n,o,c,i,s,r)}else a||(a=c?(t,e,n,i)=>G(t,e,o,c,n,i,r):(t,e,n)=>n);let u=!1,l=0;for(const t of this._roots){if(pt(t),u=st(0,o,s,a,i,l),mt(),u)break;l+=t.byteLength}return St.releasePrimitive(r),u}bvhcast(t,e,n){let{intersectsRanges:o,intersectsTriangles:r}=n;const i=this.geometry.index,s=this.geometry.attributes.position,a=t.geometry.index,c=t.geometry.attributes.position;bt.copy(e).invert();const u=St.getPrimitive(),l=St.getPrimitive();if(r){function f(t,n,o,d,f,h,p,m){for(let y=o,x=o+d;y<x;y++){q(l,3*y,a,c),l.a.applyMatrix4(e),l.b.applyMatrix4(e),l.c.applyMatrix4(e),l.needsUpdate=!0;for(let e=t,o=t+n;e<o;e++)if(q(u,3*e,i,s),u.needsUpdate=!0,r(u,l,e,y,f,h,p,m))return!0}return!1}if(o){const h=o;o=function(t,e,n,o,r,i,s,a){return!!h(t,e,n,o,r,i,s,a)||f(t,e,n,o,r,i,s,a)}}else o=f}t.getBoundingBox(gt),gt.applyMatrix4(e);const d=this.shapecast({intersectsBounds:t=>gt.intersectsBox(t),intersectsRange:(e,n,r,i,s,a)=>(xt.copy(a),xt.applyMatrix4(bt),t.shapecast({intersectsBounds:t=>xt.intersectsBox(t),intersectsRange:(t,r,a,c,u)=>o(e,n,t,r,i,s,c,u)}))});return St.releasePrimitive(u),St.releasePrimitive(l),d}intersectsBox(t,e){return vt.set(t.min,t.max,e),vt.needsUpdate=!0,this.shapecast({intersectsBounds:t=>vt.intersectsBox(t),intersectsTriangle:t=>vt.intersectsTriangle(t)})}intersectsSphere(t){return this.shapecast({intersectsBounds:e=>t.intersectsBox(e),intersectsTriangle:e=>e.intersectsSphere(t)})}closestPointToGeometry(t,e,n={},o={},r=0,i=1/0){t.boundingBox||t.computeBoundingBox(),vt.set(t.boundingBox.min,t.boundingBox.max,e),vt.needsUpdate=!0;const s=this.geometry,a=s.attributes.position,c=s.index,u=t.attributes.position,l=t.index,d=St.getPrimitive(),f=St.getPrimitive();let h=Tt,p=At,m=null,y=null;o&&(m=Mt,y=It);let x=1/0,g=null,b=null;return bt.copy(e).invert(),wt.matrix.copy(bt),this.shapecast({boundsTraverseOrder:t=>vt.distanceToBox(t),intersectsBounds:(t,e,n)=>n<x&&n<i&&(e&&(wt.min.copy(t.min),wt.max.copy(t.max),wt.needsUpdate=!0),!0),intersectsRange:(n,o)=>{if(t.boundsTree)return t.boundsTree.shapecast({boundsTraverseOrder:t=>wt.distanceToBox(t),intersectsBounds:(t,e,n)=>n<x&&n<i,intersectsRange:(t,i)=>{for(let s=3*t,v=3*(t+i);s<v;s+=3){q(f,s,l,u),f.a.applyMatrix4(e),f.b.applyMatrix4(e),f.c.applyMatrix4(e),f.needsUpdate=!0;for(let t=3*n,e=3*(n+o);t<e;t+=3){q(d,t,c,a),d.needsUpdate=!0;const e=d.distanceToTriangle(f,h,m);if(e<x&&(p.copy(h),y&&y.copy(m),x=e,g=t/3,b=s/3),e<r)return!0}}}});for(let t=0,i=l?l.count:u.count;t<i;t+=3){q(f,t,l,u),f.a.applyMatrix4(e),f.b.applyMatrix4(e),f.c.applyMatrix4(e),f.needsUpdate=!0;for(let e=3*n,i=3*(n+o);e<i;e+=3){q(d,e,c,a),d.needsUpdate=!0;const n=d.distanceToTriangle(f,h,m);if(n<x&&(p.copy(h),y&&y.copy(m),x=n,g=e/3,b=t/3),n<r)return!0}}}}),St.releasePrimitive(d),St.releasePrimitive(f),x===1/0?null:(n.point?n.point.copy(p):n.point=p.clone(),n.distance=x,n.faceIndex=g,o&&(o.point?o.point.copy(y):o.point=y.clone(),o.point.applyMatrix4(bt),p.applyMatrix4(bt),o.distance=p.sub(o.point).length(),o.faceIndex=b),n)}closestPointToPoint(t,e={},n=0,o=1/0){const r=n*n,i=o*o;let s=1/0,a=null;if(this.shapecast({boundsTraverseOrder:e=>(Bt.copy(t).clamp(e.min,e.max),Bt.distanceToSquared(t)),intersectsBounds:(t,e,n)=>n<s&&n<i,intersectsTriangle:(e,n)=>{e.closestPointToPoint(t,Bt);const o=t.distanceToSquared(Bt);return o<s&&(Tt.copy(Bt),s=o,a=n),o<r}}),s===1/0)return null;const c=Math.sqrt(s);return e.point?e.point.copy(Tt):e.point=Tt.clone(),e.distance=c,e.faceIndex=a,e}getBoundingBox(t){t.makeEmpty();return this._roots.forEach((e=>{d(0,new Float32Array(e),Pt),t.union(Pt)})),t}}const Ft=new e.Box3;class Dt extends e.Object3D{get isMesh(){return!this.displayEdges}get isLineSegments(){return this.displayEdges}get isLine(){return this.displayEdges}constructor(t,n,o=10,r=0){super(),this.material=n,this.geometry=new e.BufferGeometry,this.name="MeshBVHRootVisualizer",this.depth=o,this.displayParents=!1,this.mesh=t,this.displayEdges=!0,this._group=r}raycast(){}update(){const t=this.geometry,n=this.mesh.geometry.boundsTree,o=this._group;if(t.dispose(),this.visible=!1,n){const r=this.depth-1,i=this.displayParents;let s=0;n.traverse(((t,e)=>{if(t===r||e)return s++,!0;i&&s++}),o);let a=0;const c=new Float32Array(24*s);let u,l;n.traverse(((t,e,n)=>{const o=t===r||e;if(o||i){d(0,n,Ft);const{min:t,max:e}=Ft;for(let n=-1;n<=1;n+=2){const o=n<0?t.x:e.x;for(let n=-1;n<=1;n+=2){const r=n<0?t.y:e.y;for(let n=-1;n<=1;n+=2){const i=n<0?t.z:e.z;c[a+0]=o,c[a+1]=r,c[a+2]=i,a+=3}}}return o}}),o),l=this.displayEdges?new Uint8Array([0,4,1,5,2,6,3,7,0,2,1,3,4,6,5,7,0,1,2,3,4,5,6,7]):new Uint8Array([0,1,2,2,1,3,4,6,5,6,7,5,1,4,5,0,4,1,2,3,6,3,7,6,0,2,4,2,6,4,1,5,3,3,5,7]),u=c.length>65535?new Uint32Array(l.length*s):new Uint16Array(l.length*s);const f=l.length;for(let t=0;t<s;t++){const e=8*t,n=t*f;for(let t=0;t<f;t++)u[n+t]=e+l[t]}t.setIndex(new e.BufferAttribute(u,1,!1)),t.setAttribute("position",new e.BufferAttribute(c,3,!1)),this.visible=!0}}}class zt extends e.Group{get color(){return this.edgeMaterial.color}get opacity(){return this.edgeMaterial.opacity}set opacity(t){this.edgeMaterial.opacity=t,this.meshMaterial.opacity=t}constructor(t,n=10){super(),this.name="MeshBVHVisualizer",this.depth=n,this.mesh=t,this.displayParents=!1,this.displayEdges=!0,this._roots=[];const o=new e.LineBasicMaterial({color:65416,transparent:!0,opacity:.3,depthWrite:!1}),r=new e.MeshBasicMaterial({color:65416,transparent:!0,opacity:.3,depthWrite:!1});r.color=o.color,this.edgeMaterial=o,this.meshMaterial=r,this.update()}update(){const t=this.mesh.geometry.boundsTree,e=t?t._roots.length:0;for(;this._roots.length>e;){const t=this._roots.pop();t.geometry.dispose(),this.remove(t)}for(let t=0;t<e;t++){if(t>=this._roots.length){const e=new Dt(this.mesh,this.edgeMaterial,this.depth,t);this.add(e),this._roots.push(e)}const e=this._roots[t];e.depth=this.depth,e.mesh=this.mesh,e.displayParents=this.displayParents,e.displayEdges=this.displayEdges,e.material=this.displayEdges?this.edgeMaterial:this.meshMaterial,e.update()}}updateMatrixWorld(...t){this.position.copy(this.mesh.position),this.rotation.copy(this.mesh.rotation),this.scale.copy(this.mesh.scale),super.updateMatrixWorld(...t)}copy(t){this.depth=t.depth,this.mesh=t.mesh}clone(){return new zt(this.mesh,this.depth)}dispose(){this.edgeMaterial.dispose(),this.meshMaterial.dispose();const t=this.children;for(let e=0,n=t.length;e<n;e++)t[e].geometry.dispose()}}const Nt=new e.Box3,Ut=new e.Box3,Et=new e.Vector3;function _t(t){switch(typeof t){case"number":return 8;case"string":return 2*t.length;case"boolean":return 4;default:return 0}}const kt=new e.Ray,Ht=new e.Matrix4,Rt=e.Mesh.prototype.raycast;function qt(t){switch(t){case 1:return e.RedIntegerFormat;case 2:return e.RGIntegerFormat;case 3:case 4:return e.RGBAIntegerFormat}}class Gt extends e.DataTexture{constructor(){super(),this.minFilter=e.NearestFilter,this.magFilter=e.NearestFilter,this.generateMipmaps=!1,this.overrideItemSize=null,this._forcedType=null}updateFrom(t){const n=this.overrideItemSize,o=t.itemSize,r=t.count;if(null!==n){if(o*r%n!=0)throw new Error("VertexAttributeTexture: overrideItemSize must divide evenly into buffer length.");t.itemSize=n,t.count=r*o/n}const i=t.itemSize,s=t.count,a=t.normalized,c=t.array.constructor,u=c.BYTES_PER_ELEMENT;let l,d,f,h,p=this._forcedType,m=i;if(null===p)switch(c){case Float32Array:p=e.FloatType;break;case Uint8Array:case Uint16Array:case Uint32Array:p=e.UnsignedIntType;break;case Int8Array:case Int16Array:case Int32Array:p=e.IntType}let y=function(t){switch(t){case 1:return"R";case 2:return"RG";case 3:case 4:return"RGBA"}throw new Error}(i);switch(p){case e.FloatType:f=1,d=function(t){switch(t){case 1:return e.RedFormat;case 2:return e.RGFormat;case 3:case 4:return e.RGBAFormat}}(i),a&&1===u?(h=c,y+="8",c===Uint8Array?l=e.UnsignedByteType:(l=e.ByteType,y+="_SNORM")):(h=Float32Array,y+="32F",l=e.FloatType);break;case e.IntType:y+=8*u+"I",f=a?Math.pow(2,8*c.BYTES_PER_ELEMENT-1):1,d=qt(i),1===u?(h=Int8Array,l=e.ByteType):2===u?(h=Int16Array,l=e.ShortType):(h=Int32Array,l=e.IntType);break;case e.UnsignedIntType:y+=8*u+"UI",f=a?Math.pow(2,8*c.BYTES_PER_ELEMENT-1):1,d=qt(i),1===u?(h=Uint8Array,l=e.UnsignedByteType):2===u?(h=Uint16Array,l=e.UnsignedShortType):(h=Uint32Array,l=e.UnsignedIntType)}3!==m||d!==e.RGBAFormat&&d!==e.RGBAIntegerFormat||(m=4);const x=Math.ceil(Math.sqrt(s)),g=new h(m*x*x),b=t.normalized;t.normalized=!1;for(let e=0;e<s;e++){const n=m*e;g[n]=t.getX(e)/f,i>=2&&(g[n+1]=t.getY(e)/f),i>=3&&(g[n+2]=t.getZ(e)/f,4===m&&(g[n+3]=1)),i>=4&&(g[n+3]=t.getW(e)/f)}t.normalized=b,this.internalFormat=y,this.format=d,this.type=l,this.image.width=x,this.image.height=x,this.image.data=g,this.needsUpdate=!0,this.dispose(),t.itemSize=o,t.count=r}}class Ct extends Gt{constructor(){super(),this._forcedType=e.UnsignedIntType}}class Ot extends Gt{constructor(){super(),this._forcedType=e.FloatType}}const Lt=new e.Vector3,Wt=new e.Vector3,Xt=new e.Vector3,Yt=new e.Vector4,jt=new e.Vector3,Zt=new e.Vector3,$t=new e.Vector4,Jt=new e.Vector4,Kt=new e.Matrix4,Qt=new e.Matrix4;function te(t,e){if(!t&&!e)return;const n=t.count===e.count,o=t.normalized===e.normalized,r=t.array.constructor===e.array.constructor,i=t.itemSize===e.itemSize;if(!(n&&o&&r&&i))throw new Error}function ee(t,n=null){const o=t.array.constructor,r=t.normalized,i=t.itemSize,s=null===n?t.count:n;return new e.BufferAttribute(new o(i*s),i,r)}function ne(t,e,n=0){if(t.isInterleavedBufferAttribute){const o=t.itemSize;for(let r=0,i=t.count;r<i;r++){const i=r+n;e.setX(i,t.getX(r)),o>=2&&e.setY(i,t.getY(r)),o>=3&&e.setZ(i,t.getZ(r)),o>=4&&e.setW(i,t.getW(r))}}else{const o=e.array,r=o.constructor,i=o.BYTES_PER_ELEMENT*t.itemSize*n;new r(o.buffer,i,t.array.length).set(t.array)}}function oe(t,e,n){const o=t.elements,r=e.elements;for(let t=0,e=r.length;t<e;t++)o[t]+=r[t]*n}function re(t,e,n){const o=t.skeleton,r=t.geometry,i=o.bones,s=o.boneInverses;$t.fromBufferAttribute(r.attributes.skinIndex,e),Jt.fromBufferAttribute(r.attributes.skinWeight,e),Kt.elements.fill(0);for(let t=0;t<4;t++){const e=Jt.getComponent(t);if(0!==e){const n=$t.getComponent(t);Qt.multiplyMatrices(i[n].matrixWorld,s[n]),oe(Kt,Qt,e)}}return Kt.multiply(t.bindMatrix).premultiply(t.bindMatrixInverse),n.transformDirection(Kt),n}function ie(t,e,n,o,r){jt.set(0,0,0);for(let i=0,s=t.length;i<s;i++){const s=e[i],a=t[i];0!==s&&(Zt.fromBufferAttribute(a,o),n?jt.addScaledVector(Zt,s):jt.addScaledVector(Zt.sub(r),s))}r.add(jt)}class se{constructor(t){this.matrixWorld=new e.Matrix4,this.geometryHash=null,this.boneMatrices=null,this.primitiveCount=-1,this.mesh=t,this.update()}update(){const t=this.mesh,e=t.geometry,n=t.skeleton,o=(e.index?e.index.count:e.attributes.position.count)/3;if(this.matrixWorld.copy(t.matrixWorld),this.geometryHash=e.attributes.position.version,this.primitiveCount=o,n){n.boneTexture||n.computeBoneTexture(),n.update();const t=n.boneMatrices;this.boneMatrices&&this.boneMatrices.length===t.length?this.boneMatrices.set(t):this.boneMatrices=t.slice()}else this.boneMatrices=null}didChange(){const t=this.mesh,e=t.geometry,n=(e.index?e.index.count:e.attributes.position.count)/3;return!(this.matrixWorld.equals(t.matrixWorld)&&this.geometryHash===e.attributes.position.version&&function(t,e){if(null===t||null===e)return t===e;if(t.length!==e.length)return!1;for(let n=0,o=t.length;n<o;n++)if(t[n]!==e[n])return!1;return!0}(t.skeleton&&t.skeleton.boneMatrices||null,this.boneMatrices)&&this.primitiveCount===n)}}t.AVERAGE=o,t.CENTER=n,t.CONTAINED=2,t.ExtendedTriangle=S,t.FloatVertexAttributeTexture=Ot,t.INTERSECTED=1,t.IntVertexAttributeTexture=class extends Gt{constructor(){super(),this._forcedType=e.IntType}},t.MeshBVH=Vt,t.MeshBVHUniformStruct=class{constructor(){this.autoDispose=!0,this.index=new Ct,this.position=new Ot,this.bvhBounds=new e.DataTexture,this.bvhContents=new e.DataTexture,this.index.overrideItemSize=3}updateFrom(t){const{geometry:n}=t;!function(t,n,o){const r=t._roots;if(1!==r.length)throw new Error("MeshBVHUniformStruct: Multi-root BVHs not supported.");const i=r[0],s=new Uint16Array(i),c=new Uint32Array(i),u=new Float32Array(i),l=i.byteLength/a,d=2*Math.ceil(Math.sqrt(l/2)),f=new Float32Array(4*d*d),h=Math.ceil(Math.sqrt(l)),p=new Uint32Array(2*h*h);for(let t=0;t<l;t++){const e=t*a/4,n=2*e,o=e;for(let e=0;e<3;e++)f[8*t+0+e]=u[o+0+e],f[8*t+4+e]=u[o+3+e];if(Z(n,s)){const o=J(n,s),r=$(e,c),i=4294901760|o;p[2*t+0]=i,p[2*t+1]=r}else{const n=4*Q(e,c)/a,o=tt(e,c);p[2*t+0]=o,p[2*t+1]=n}}n.image.data=f,n.image.width=d,n.image.height=d,n.format=e.RGBAFormat,n.type=e.FloatType,n.internalFormat="RGBA32F",n.minFilter=e.NearestFilter,n.magFilter=e.NearestFilter,n.generateMipmaps=!1,n.needsUpdate=!0,n.dispose(),o.image.data=p,o.image.width=h,o.image.height=h,o.format=e.RGIntegerFormat,o.type=e.UnsignedIntType,o.internalFormat="RG32UI",o.minFilter=e.NearestFilter,o.magFilter=e.NearestFilter,o.generateMipmaps=!1,o.needsUpdate=!0,o.dispose()}(t,this.bvhBounds,this.bvhContents),this.index.updateFrom(n.index),this.position.updateFrom(n.attributes.position)}dispose(){const{index:t,position:e,bvhBounds:n,bvhContents:o}=this;t&&t.dispose(),e&&e.dispose(),n&&n.dispose(),o&&o.dispose()}},t.MeshBVHVisualizer=zt,t.NOT_INTERSECTED=0,t.OrientedBox=V,t.SAH=r,t.StaticGeometryGenerator=class{constructor(t){Array.isArray(t)||(t=[t]);const n=[];t.forEach((t=>{t.traverseVisible((t=>{t.isMesh&&n.push(t)}))})),this.meshes=n,this.useGroups=!0,this.applyWorldTransforms=!0,this.attributes=["position","normal","color","tangent","uv","uv2"],this._intermediateGeometry=new Array(n.length).fill().map((()=>new e.BufferGeometry)),this._diffMap=new WeakMap}getMaterials(){const t=[];return this.meshes.forEach((e=>{Array.isArray(e.material)?t.push(...e.material):t.push(e.material)})),t}generate(t=new e.BufferGeometry){let n=[];const{meshes:o,useGroups:r,_intermediateGeometry:i,_diffMap:s}=this;for(let t=0,e=o.length;t<e;t++){const e=o[t],r=i[t],a=s.get(e);!a||a.didChange(e)?(this._convertToStaticGeometry(e,r),n.push(!1),a?a.update():s.set(e,new se(e))):n.push(!0)}!function(t,n={useGroups:!1,updateIndex:!1,skipAttributes:[]},o=new e.BufferGeometry){const r=null!==t[0].index,{useGroups:i=!1,updateIndex:s=!1,skipAttributes:a=[]}=n,c=new Set(Object.keys(t[0].attributes)),u={};let l=0;o.clearGroups();for(let e=0;e<t.length;++e){const n=t[e];let s=0;if(r!==(null!==n.index))throw new Error("StaticGeometryGenerator: All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them.");for(const t in n.attributes){if(!c.has(t))throw new Error('StaticGeometryGenerator: All geometries must have compatible attributes; make sure "'+t+'" attribute exists among all geometries, or in none of them.');void 0===u[t]&&(u[t]=[]),u[t].push(n.attributes[t]),s++}if(s!==c.size)throw new Error("StaticGeometryGenerator: Make sure all geometries have the same number of attributes.");if(i){let t;if(r)t=n.index.count;else{if(void 0===n.attributes.position)throw new Error("StaticGeometryGenerator: The geometry must have either an index or a position attribute");t=n.attributes.position.count}o.addGroup(l,t,e),l+=t}}if(r){let n=!1;if(!o.index){let r=0;for(let e=0;e<t.length;++e)r+=t[e].index.count;o.setIndex(new e.BufferAttribute(new Uint32Array(r),1,!1)),n=!0}if(s||n){const e=o.index;let n=0,r=0;for(let o=0;o<t.length;++o){const i=t[o],s=i.index;if(!0!==a[o])for(let t=0;t<s.count;++t)e.setX(n,s.getX(t)+r),n++;r+=i.attributes.position.count}}}for(const t in u){const e=u[t];if(!(t in o.attributes)){let n=0;for(const t in e)n+=e[t].count;o.setAttribute(t,ee(u[t][0],n))}const n=o.attributes[t];let r=0;for(let t=0,o=e.length;t<o;t++){const o=e[t];!0!==a[t]&&ne(o,n,r),r+=o.count}}}(i,{useGroups:r,skipAttributes:n},t);for(const e in t.attributes)t.attributes[e].needsUpdate=!0;return t}_convertToStaticGeometry(t,n=new e.BufferGeometry){const o=t.geometry,r=this.applyWorldTransforms,i=this.attributes.includes("normal"),s=this.attributes.includes("tangent"),a=o.attributes,c=n.attributes;n.index||(n.index=o.index),c.position||n.setAttribute("position",ee(a.position)),i&&!c.normal&&a.normal&&n.setAttribute("normal",ee(a.normal)),s&&!c.tangent&&a.tangent&&n.setAttribute("tangent",ee(a.tangent)),te(o.index,n.index),te(a.position,c.position),i&&te(a.normal,c.normal),s&&te(a.tangent,c.tangent);const u=a.position,l=i?a.normal:null,d=s?a.tangent:null,f=o.morphAttributes.position,h=o.morphAttributes.normal,p=o.morphAttributes.tangent,m=o.morphTargetsRelative,y=t.morphTargetInfluences,x=new e.Matrix3;x.getNormalMatrix(t.matrixWorld);for(let e=0,n=a.position.count;e<n;e++)Lt.fromBufferAttribute(u,e),l&&Wt.fromBufferAttribute(l,e),d&&(Yt.fromBufferAttribute(d,e),Xt.fromBufferAttribute(d,e)),y&&(f&&ie(f,y,m,e,Lt),h&&ie(h,y,m,e,Wt),p&&ie(p,y,m,e,Xt)),t.isSkinnedMesh&&(t.boneTransform(e,Lt),l&&re(t,e,Wt),d&&re(t,e,Xt)),r&&Lt.applyMatrix4(t.matrixWorld),c.position.setXYZ(e,Lt.x,Lt.y,Lt.z),l&&(r&&Wt.applyNormalMatrix(x),c.normal.setXYZ(e,Wt.x,Wt.y,Wt.z)),d&&(r&&Xt.transformDirection(t.matrixWorld),c.tangent.setXYZW(e,Xt.x,Xt.y,Xt.z,Yt.w));for(const t in this.attributes){const e=this.attributes[t];"position"!==e&&"tangent"!==e&&"normal"!==e&&e in a&&(c[e]||n.setAttribute(e,ee(a[e])),te(a[e],c[e]),ne(a[e],c[e]))}return n}},t.UIntVertexAttributeTexture=Ct,t.VertexAttributeTexture=Gt,t.acceleratedRaycast=function(t,e){if(this.geometry.boundsTree){if(void 0===this.material)return;Ht.copy(this.matrixWorld).invert(),kt.copy(t.ray).applyMatrix4(Ht);const n=this.geometry.boundsTree;if(!0===t.firstHitOnly){const o=R(n.raycastFirst(kt,this.material),this,t);o&&e.push(o)}else{const o=n.raycast(kt,this.material);for(let n=0,r=o.length;n<r;n++){const r=R(o[n],this,t);r&&e.push(r)}}}else Rt.call(this,t,e)},t.computeBoundsTree=function(t){return this.boundsTree=new Vt(this,t),this.boundsTree},t.disposeBoundsTree=function(){this.boundsTree=null},t.estimateMemoryInBytes=function(t){const e=new Set,n=[t];let o=0;for(;n.length;){const t=n.pop();if(!e.has(t)){e.add(t);for(let e in t){if(!t.hasOwnProperty(e))continue;o+=_t(e);const r=t[e];!r||"object"!=typeof r&&"function"!=typeof r?o+=_t(r):/(Uint|Int|Float)(8|16|32)Array/.test(r.constructor.name)||r instanceof ArrayBuffer?o+=r.byteLength:n.push(r)}}}return o},t.getBVHExtremes=function(t){return t._roots.map(((e,n)=>function(t,e){const n={nodeCount:0,leafNodeCount:0,depth:{min:1/0,max:-1/0},tris:{min:1/0,max:-1/0},splits:[0,0,0],surfaceAreaScore:0};return t.traverse(((t,e,o,r,a)=>{const c=o[3]-o[0],u=o[4]-o[1],l=o[5]-o[2],d=2*(c*u+u*l+l*c);n.nodeCount++,e?(n.leafNodeCount++,n.depth.min=Math.min(t,n.depth.min),n.depth.max=Math.max(t,n.depth.max),n.tris.min=Math.min(a,n.tris.min),n.tris.max=Math.max(a,n.tris.max),n.surfaceAreaScore+=d*i*a):(n.splits[r]++,n.surfaceAreaScore+=d*s)}),e),n.tris.min===1/0&&(n.tris.min=0,n.tris.max=0),n.depth.min===1/0&&(n.depth.min=0,n.depth.max=0),n}(t,n)))},t.getJSONStructure=function(t){const n=[];return t.traverse(((t,o,r,i,s)=>{const a={bounds:d(0,r,new e.Box3)};o?(a.count=s,a.offset=i):(a.left=null,a.right=null),n[t]=a;const c=n[t-1];c&&(null===c.left?c.left=a:c.right=a)})),n[0]},t.getTriangleHitPointInfo=function(t,n,o,r){const i=n.getIndex().array,s=n.getAttribute("position"),a=n.getAttribute("uv"),c=i[3*o],u=i[3*o+1],l=i[3*o+2];C.fromBufferAttribute(s,c),O.fromBufferAttribute(s,u),L.fromBufferAttribute(s,l);let d=0;const f=n.groups,h=3*o;for(let t=0,e=f.length;t<e;t++){const e=f[t],{start:n,count:o}=e;if(h>=n&&h<n+o){d=e.materialIndex;break}}let p=null;return a&&(W.fromBufferAttribute(a,c),X.fromBufferAttribute(a,u),Y.fromBufferAttribute(a,l),p=r&&r.uv?r.uv:new e.Vector2,e.Triangle.getUV(t,C,O,L,W,X,Y,p)),r?(r.face||(r.face={}),r.face.a=c,r.face.b=u,r.face.c=l,r.face.materialIndex=d,r.face.normal||(r.face.normal=new e.Vector3),e.Triangle.getNormal(C,O,L,r.face.normal),p&&(r.uv=p),r):{face:{a:c,b:u,c:l,materialIndex:d,normal:e.Triangle.getNormal(C,O,L,new e.Vector3)},uv:p}},t.shaderDistanceFunction="\n\nfloat dot2( in vec3 v ) {\n\n\treturn dot( v, v );\n\n}\n\n\n// https://www.shadertoy.com/view/ttfGWl\nvec3 closestPointToTriangle( vec3 p, vec3 v0, vec3 v1, vec3 v2, out vec3 barycoord ) {\n\n    vec3 v10 = v1 - v0;\n    vec3 v21 = v2 - v1;\n    vec3 v02 = v0 - v2;\n\n\tvec3 p0 = p - v0;\n\tvec3 p1 = p - v1;\n\tvec3 p2 = p - v2;\n\n    vec3 nor = cross( v10, v02 );\n\n    // method 2, in barycentric space\n    vec3  q = cross( nor, p0 );\n    float d = 1.0 / dot2( nor );\n    float u = d * dot( q, v02 );\n    float v = d * dot( q, v10 );\n    float w = 1.0 - u - v;\n\n\tif( u < 0.0 ) {\n\n\t\tw = clamp( dot( p2, v02 ) / dot2( v02 ), 0.0, 1.0 );\n\t\tu = 0.0;\n\t\tv = 1.0 - w;\n\n\t} else if( v < 0.0 ) {\n\n\t\tu = clamp( dot( p0, v10 ) / dot2( v10 ), 0.0, 1.0 );\n\t\tv = 0.0;\n\t\tw = 1.0 - u;\n\n\t} else if( w < 0.0 ) {\n\n\t\tv = clamp( dot( p1, v21 ) / dot2( v21 ), 0.0, 1.0 );\n\t\tw = 0.0;\n\t\tu = 1.0-v;\n\n\t}\n\n\tbarycoord = vec3( u, v, w );\n    return u * v1 + v * v2 + w * v0;\n\n}\n\nfloat distanceToTriangles(\n\tBVH bvh, vec3 point, uint offset, uint count, float closestDistanceSquared,\n\n\tout uvec4 faceIndices, out vec3 faceNormal, out vec3 barycoord, out float side, out vec3 outPoint\n) {\n\n\tbool found = false;\n\tuvec3 localIndices;\n\tvec3 localBarycoord;\n\tvec3 localNormal;\n\tfor ( uint i = offset, l = offset + count; i < l; i ++ ) {\n\n\t\tuvec3 indices = uTexelFetch1D( bvh.index, i ).xyz;\n\t\tvec3 a = texelFetch1D( bvh.position, indices.x ).rgb;\n\t\tvec3 b = texelFetch1D( bvh.position, indices.y ).rgb;\n\t\tvec3 c = texelFetch1D( bvh.position, indices.z ).rgb;\n\n\t\t// get the closest point and barycoord\n\t\tvec3 closestPoint = closestPointToTriangle( point, a, b, c, localBarycoord );\n\t\tvec3 delta = point - closestPoint;\n\t\tfloat sqDist = dot2( delta );\n\t\tif ( sqDist < closestDistanceSquared ) {\n\n\t\t\t// set the output results\n\t\t\tclosestDistanceSquared = sqDist;\n\t\t\tfaceIndices = uvec4( indices.xyz, i );\n\t\t\tfaceNormal = normalize( cross( a - b, b - c ) );\n\t\t\tbarycoord = localBarycoord;\n\t\t\toutPoint = closestPoint;\n\t\t\tside = sign( dot( faceNormal, delta ) );\n\n\t\t}\n\n\t}\n\n\treturn closestDistanceSquared;\n\n}\n\nfloat distanceSqToBounds( vec3 point, vec3 boundsMin, vec3 boundsMax ) {\n\n\tvec3 clampedPoint = clamp( point, boundsMin, boundsMax );\n\tvec3 delta = point - clampedPoint;\n\treturn dot( delta, delta );\n\n}\n\nfloat distanceSqToBVHNodeBoundsPoint( vec3 point, BVH bvh, uint currNodeIndex ) {\n\n\tvec3 boundsMin = texelFetch1D( bvh.bvhBounds, currNodeIndex * 2u + 0u ).xyz;\n\tvec3 boundsMax = texelFetch1D( bvh.bvhBounds, currNodeIndex * 2u + 1u ).xyz;\n\treturn distanceSqToBounds( point, boundsMin, boundsMax );\n\n}\n\nfloat bvhClosestPointToPoint(\n\tBVH bvh, vec3 point,\n\n\t// output variables\n\tout uvec4 faceIndices, out vec3 faceNormal, out vec3 barycoord,\n\tout float side, out vec3 outPoint\n ) {\n\n\t// stack needs to be twice as long as the deepest tree we expect because\n\t// we push both the left and right child onto the stack every traversal\n\tint ptr = 0;\n\tuint stack[ 60 ];\n\tstack[ 0 ] = 0u;\n\tfloat closestDistanceSquared = pow( 100000.0, 2.0 );\n\tbool found = false;\n\twhile ( ptr > - 1 && ptr < 60 ) {\n\n\t\tuint currNodeIndex = stack[ ptr ];\n\t\tptr --;\n\n\t\t// check if we intersect the current bounds\n\t\tfloat boundsHitDistance = distanceSqToBVHNodeBoundsPoint( point, bvh, currNodeIndex );\n\t\tif ( boundsHitDistance > closestDistanceSquared ) {\n\n\t\t\tcontinue;\n\n\t\t}\n\n\t\tuvec2 boundsInfo = uTexelFetch1D( bvh.bvhContents, currNodeIndex ).xy;\n\t\tbool isLeaf = bool( boundsInfo.x & 0xffff0000u );\n\t\tif ( isLeaf ) {\n\n\t\t\tuint count = boundsInfo.x & 0x0000ffffu;\n\t\t\tuint offset = boundsInfo.y;\n\t\t\tclosestDistanceSquared = distanceToTriangles(\n\t\t\t\tbvh, point, offset, count, closestDistanceSquared,\n\n\t\t\t\t// outputs\n\t\t\t\tfaceIndices, faceNormal, barycoord, side, outPoint\n\t\t\t);\n\n\t\t} else {\n\n\t\t\tuint leftIndex = currNodeIndex + 1u;\n\t\t\tuint splitAxis = boundsInfo.x & 0x0000ffffu;\n\t\t\tuint rightIndex = boundsInfo.y;\n\t\t\tbool leftToRight = distanceSqToBVHNodeBoundsPoint( point, bvh, leftIndex ) < distanceSqToBVHNodeBoundsPoint( point, bvh, rightIndex );//rayDirection[ splitAxis ] >= 0.0;\n\t\t\tuint c1 = leftToRight ? leftIndex : rightIndex;\n\t\t\tuint c2 = leftToRight ? rightIndex : leftIndex;\n\n\t\t\t// set c2 in the stack so we traverse it later. We need to keep track of a pointer in\n\t\t\t// the stack while we traverse. The second pointer added is the one that will be\n\t\t\t// traversed first\n\t\t\tptr ++;\n\t\t\tstack[ ptr ] = c2;\n\t\t\tptr ++;\n\t\t\tstack[ ptr ] = c1;\n\n\t\t}\n\n\t}\n\n\treturn sqrt( closestDistanceSquared );\n\n}\n",t.shaderIntersectFunction="\n\n// Utilities\nuvec4 uTexelFetch1D( usampler2D tex, uint index ) {\n\n\tuint width = uint( textureSize( tex, 0 ).x );\n\tuvec2 uv;\n\tuv.x = index % width;\n\tuv.y = index / width;\n\n\treturn texelFetch( tex, ivec2( uv ), 0 );\n\n}\n\nivec4 iTexelFetch1D( isampler2D tex, uint index ) {\n\n\tuint width = uint( textureSize( tex, 0 ).x );\n\tuvec2 uv;\n\tuv.x = index % width;\n\tuv.y = index / width;\n\n\treturn texelFetch( tex, ivec2( uv ), 0 );\n\n}\n\nvec4 texelFetch1D( sampler2D tex, uint index ) {\n\n\tuint width = uint( textureSize( tex, 0 ).x );\n\tuvec2 uv;\n\tuv.x = index % width;\n\tuv.y = index / width;\n\n\treturn texelFetch( tex, ivec2( uv ), 0 );\n\n}\n\nvec4 textureSampleBarycoord( sampler2D tex, vec3 barycoord, uvec3 faceIndices ) {\n\n\treturn\n\t\tbarycoord.x * texelFetch1D( tex, faceIndices.x ) +\n\t\tbarycoord.y * texelFetch1D( tex, faceIndices.y ) +\n\t\tbarycoord.z * texelFetch1D( tex, faceIndices.z );\n\n}\n\nvoid ndcToCameraRay(\n\tvec2 coord, mat4 cameraWorld, mat4 invProjectionMatrix,\n\tout vec3 rayOrigin, out vec3 rayDirection\n) {\n\n\t// get camera look direction and near plane for camera clipping\n\tvec4 lookDirection = cameraWorld * vec4( 0.0, 0.0, - 1.0, 0.0 );\n\tvec4 nearVector = invProjectionMatrix * vec4( 0.0, 0.0, - 1.0, 1.0 );\n\tfloat near = abs( nearVector.z / nearVector.w );\n\n\t// get the camera direction and position from camera matrices\n\tvec4 origin = cameraWorld * vec4( 0.0, 0.0, 0.0, 1.0 );\n\tvec4 direction = invProjectionMatrix * vec4( coord, 0.5, 1.0 );\n\tdirection /= direction.w;\n\tdirection = cameraWorld * direction - origin;\n\n\t// slide the origin along the ray until it sits at the near clip plane position\n\torigin.xyz += direction.xyz * near / dot( direction, lookDirection );\n\n\trayOrigin = origin.xyz;\n\trayDirection = direction.xyz;\n\n}\n\n// Raycasting\nfloat intersectsBounds( vec3 rayOrigin, vec3 rayDirection, vec3 boundsMin, vec3 boundsMax ) {\n\n\t// https://www.reddit.com/r/opengl/comments/8ntzz5/fast_glsl_ray_box_intersection/\n\t// https://tavianator.com/2011/ray_box.html\n\tvec3 invDir = 1.0 / rayDirection;\n\n\t// find intersection distances for each plane\n\tvec3 tMinPlane = invDir * ( boundsMin - rayOrigin );\n\tvec3 tMaxPlane = invDir * ( boundsMax - rayOrigin );\n\n\t// get the min and max distances from each intersection\n\tvec3 tMinHit = min( tMaxPlane, tMinPlane );\n\tvec3 tMaxHit = max( tMaxPlane, tMinPlane );\n\n\t// get the furthest hit distance\n\tvec2 t = max( tMinHit.xx, tMinHit.yz );\n\tfloat t0 = max( t.x, t.y );\n\n\t// get the minimum hit distance\n\tt = min( tMaxHit.xx, tMaxHit.yz );\n\tfloat t1 = min( t.x, t.y );\n\n\t// set distance to 0.0 if the ray starts inside the box\n\tfloat dist = max( t0, 0.0 );\n\n\treturn t1 >= dist ? dist : INFINITY;\n\n}\n\nbool intersectsTriangle(\n\tvec3 rayOrigin, vec3 rayDirection, vec3 a, vec3 b, vec3 c,\n\tout vec3 barycoord, out vec3 norm, out float dist, out float side\n) {\n\n\t// https://stackoverflow.com/questions/42740765/intersection-between-line-and-triangle-in-3d\n\tvec3 edge1 = b - a;\n\tvec3 edge2 = c - a;\n\tnorm = cross( edge1, edge2 );\n\n\tfloat det = - dot( rayDirection, norm );\n\tfloat invdet = 1.0 / det;\n\n\tvec3 AO = rayOrigin - a;\n\tvec3 DAO = cross( AO, rayDirection );\n\n\tvec4 uvt;\n\tuvt.x = dot( edge2, DAO ) * invdet;\n\tuvt.y = - dot( edge1, DAO ) * invdet;\n\tuvt.z = dot( AO, norm ) * invdet;\n\tuvt.w = 1.0 - uvt.x - uvt.y;\n\n\t// set the hit information\n\tbarycoord = uvt.wxy; // arranged in A, B, C order\n\tdist = uvt.z;\n\tside = sign( det );\n\tnorm = side * normalize( norm );\n\n\t// add an epsilon to avoid misses between triangles\n\tuvt += vec4( TRI_INTERSECT_EPSILON );\n\n\treturn all( greaterThanEqual( uvt, vec4( 0.0 ) ) );\n\n}\n\nbool intersectTriangles(\n\tBVH bvh, vec3 rayOrigin, vec3 rayDirection, uint offset, uint count,\n\tinout float minDistance,\n\n\t// output variables\n\tout uvec4 faceIndices, out vec3 faceNormal, out vec3 barycoord,\n\tout float side, out float dist\n) {\n\n\tbool found = false;\n\tvec3 localBarycoord, localNormal;\n\tfloat localDist, localSide;\n\tfor ( uint i = offset, l = offset + count; i < l; i ++ ) {\n\n\t\tuvec3 indices = uTexelFetch1D( bvh.index, i ).xyz;\n\t\tvec3 a = texelFetch1D( bvh.position, indices.x ).rgb;\n\t\tvec3 b = texelFetch1D( bvh.position, indices.y ).rgb;\n\t\tvec3 c = texelFetch1D( bvh.position, indices.z ).rgb;\n\n\t\tif (\n\t\t\tintersectsTriangle( rayOrigin, rayDirection, a, b, c, localBarycoord, localNormal, localDist, localSide )\n\t\t\t&& localDist < minDistance\n\t\t) {\n\n\t\t\tfound = true;\n\t\t\tminDistance = localDist;\n\n\t\t\tfaceIndices = uvec4( indices.xyz, i );\n\t\t\tfaceNormal = localNormal;\n\n\t\t\tside = localSide;\n\t\t\tbarycoord = localBarycoord;\n\t\t\tdist = localDist;\n\n\t\t}\n\n\t}\n\n\treturn found;\n\n}\n\nfloat intersectsBVHNodeBounds( vec3 rayOrigin, vec3 rayDirection, BVH bvh, uint currNodeIndex ) {\n\n\tvec3 boundsMin = texelFetch1D( bvh.bvhBounds, currNodeIndex * 2u + 0u ).xyz;\n\tvec3 boundsMax = texelFetch1D( bvh.bvhBounds, currNodeIndex * 2u + 1u ).xyz;\n\treturn intersectsBounds( rayOrigin, rayDirection, boundsMin, boundsMax );\n\n}\n\nbool bvhIntersectFirstHit(\n\tBVH bvh, vec3 rayOrigin, vec3 rayDirection,\n\n\t// output variables\n\tout uvec4 faceIndices, out vec3 faceNormal, out vec3 barycoord,\n\tout float side, out float dist\n) {\n\n\t// stack needs to be twice as long as the deepest tree we expect because\n\t// we push both the left and right child onto the stack every traversal\n\tint ptr = 0;\n\tuint stack[ 60 ];\n\tstack[ 0 ] = 0u;\n\n\tfloat triangleDistance = 1e20;\n\tbool found = false;\n\twhile ( ptr > - 1 && ptr < 60 ) {\n\n\t\tuint currNodeIndex = stack[ ptr ];\n\t\tptr --;\n\n\t\t// check if we intersect the current bounds\n\t\tfloat boundsHitDistance = intersectsBVHNodeBounds( rayOrigin, rayDirection, bvh, currNodeIndex );\n\t\tif ( boundsHitDistance == INFINITY || boundsHitDistance > triangleDistance ) {\n\n\t\t\tcontinue;\n\n\t\t}\n\n\t\tuvec2 boundsInfo = uTexelFetch1D( bvh.bvhContents, currNodeIndex ).xy;\n\t\tbool isLeaf = bool( boundsInfo.x & 0xffff0000u );\n\n\t\tif ( isLeaf ) {\n\n\t\t\tuint count = boundsInfo.x & 0x0000ffffu;\n\t\t\tuint offset = boundsInfo.y;\n\n\t\t\tfound = intersectTriangles(\n\t\t\t\tbvh, rayOrigin, rayDirection, offset, count, triangleDistance,\n\t\t\t\tfaceIndices, faceNormal, barycoord, side, dist\n\t\t\t) || found;\n\n\t\t} else {\n\n\t\t\tuint leftIndex = currNodeIndex + 1u;\n\t\t\tuint splitAxis = boundsInfo.x & 0x0000ffffu;\n\t\t\tuint rightIndex = boundsInfo.y;\n\n\t\t\tbool leftToRight = rayDirection[ splitAxis ] >= 0.0;\n\t\t\tuint c1 = leftToRight ? leftIndex : rightIndex;\n\t\t\tuint c2 = leftToRight ? rightIndex : leftIndex;\n\n\t\t\t// set c2 in the stack so we traverse it later. We need to keep track of a pointer in\n\t\t\t// the stack while we traverse. The second pointer added is the one that will be\n\t\t\t// traversed first\n\t\t\tptr ++;\n\t\t\tstack[ ptr ] = c2;\n\n\t\t\tptr ++;\n\t\t\tstack[ ptr ] = c1;\n\n\t\t}\n\n\t}\n\n\treturn found;\n\n}\n",t.shaderStructs="\n#ifndef TRI_INTERSECT_EPSILON\n#define TRI_INTERSECT_EPSILON 1e-5\n#endif\n\n#ifndef INFINITY\n#define INFINITY 1e20\n#endif\n\nstruct BVH {\n\n\tusampler2D index;\n\tsampler2D position;\n\n\tsampler2D bvhBounds;\n\tusampler2D bvhContents;\n\n};\n",t.validateBounds=function(t){const e=t.geometry,n=[],o=e.index,r=e.getAttribute("position");let i=!0;return t.traverse(((t,e,s,a,c)=>{const u={depth:t,isLeaf:e,boundingData:s,offset:a,count:c};n[t]=u,d(0,s,Nt);const l=n[t-1];if(e)for(let t=3*a,e=3*(a+c);t<e;t+=3){const e=o.getX(t),n=o.getX(t+1),s=o.getX(t+2);let a;Et.fromBufferAttribute(r,e),a=Nt.containsPoint(Et),Et.fromBufferAttribute(r,n),a=a&&Nt.containsPoint(Et),Et.fromBufferAttribute(r,s),a=a&&Nt.containsPoint(Et),console.assert(a,"Leaf bounds does not fully contain triangle."),i=i&&a}if(l){d(0,s,Ut);const t=Ut.containsBox(Nt);console.assert(t,"Parent bounds does not fully contain child."),i=i&&t}})),i},Object.defineProperty(t,"__esModule",{value:!0})}));
+}
+</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/7.1.0/fuse.min.js" crossorigin="anonymous"></script>
+<script>
+/*@APP@*/
+</script>
+</body>
+</html>

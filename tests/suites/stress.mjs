@@ -35,8 +35,9 @@ export default async function (browser) {
   await p.evaluate(() => window.__t.closeMe());
   // disease timelines by keyboard
   await p.evaluate(() => { window.__t.setMode('diseases'); window.__t.select(window.__t.REGIONS.find(r => r.kind === 'disease').id); }); await p.waitForTimeout(300);
-  await p.focus('#dSlider'); const s0 = await p.$eval('#dSlider', e => +e.value); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(1500);
-  if (!(await p.$eval('#dSlider', (e, s0) => +e.value > s0 + 0.5, s0))) problems.push('disease stage slider: the right arrow did not move to the next stage');
+  await p.focus('#dSlider'); const s0 = await p.$eval('#dSlider', e => +e.value); await p.keyboard.press('ArrowRight');
+  // the slider glides to the next stage; wait for it rather than for a fixed time
+  if (!(await p.waitForFunction(s0 => +document.querySelector('#dSlider').value > s0 + 0.5, s0, { timeout: 10000 }).then(() => true, () => false))) problems.push('disease stage slider: the right arrow did not move to the next stage');
   // resizing, theme, rapid switching
   for (const [w, h] of [[390, 844], [844, 390], [320, 568], [1200, 800]]) { await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(200); }
   await p.emulateMedia({ colorScheme: 'dark' }); await p.waitForTimeout(200); await p.emulateMedia({ colorScheme: 'light' });

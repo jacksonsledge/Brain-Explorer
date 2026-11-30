@@ -10,7 +10,7 @@ export default async function (browser) {
   if (!bad.opened) problems.push('a damaged backup stopped My learning from opening');
   if (bad.notes !== 'pons' || bad.quiz !== '' || bad.viewed !== 'motor') problems.push('a damaged backup was not cleaned properly: ' + JSON.stringify(bad));
   await A.evaluate(() => window.__t.Store.clear());
-  const B = await A.context().newPage(); await B.goto('http://app.local/'); await B.waitForFunction(() => !!window.__t);
+  const B = await A.context().newPage(); await B.goto('http://app.local/', { timeout: 120000 }); await B.waitForFunction(() => !!window.__t, null, { timeout: 60000 });
   await B.evaluate(() => { const T = window.__t, d = T.Store.get(); d.notes.pons = { t: 'from tab B', ts: Date.now() }; T.Store.flush(); });
   await A.waitForTimeout(300); await A.evaluate(() => { window.__t.select('cerebellum'); }); await A.waitForTimeout(800); await A.evaluate(() => window.__t.Store.flush());
   const kept = await B.evaluate(() => { const d = JSON.parse(localStorage.getItem('brainExplorer.v1')); return d.notes.pons && d.notes.pons.t; });

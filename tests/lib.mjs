@@ -51,7 +51,8 @@ export async function openApp(browser, ctxOpts = { viewport: { width: 1200, heig
   p.errs = [];
   p.on('pageerror', e => p.errs.push('page error: ' + e.message));
   p.on('console', m => { if (m.type() === 'error' && !/Failed to load/.test(m.text())) p.errs.push('console: ' + m.text().slice(0, 200)); });
-  await p.goto('http://app.local/');
+  // GitHub's machines draw 3D in software and are slow, so loading gets a generous limit
+  await p.goto('http://app.local/', { timeout: 120000 });
   await p.waitForFunction(() => !!window.__t, null, { timeout: 60000 });
   await p.click('#goBtn');
   await p.waitForTimeout(300);

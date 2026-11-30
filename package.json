@@ -1,12 +1,16 @@
 {
   "name": "brain-explorer",
   "private": true,
-  "description": "Type checking for Brain Explorer. The site itself needs no build: index.html is served as is.",
+  "description": "Brain Explorer: type checking and browser tests. The site itself is index.html, served as is.",
   "scripts": {
-    "typecheck": "node scripts/typecheck.mjs"
+    "typecheck": "node scripts/typecheck.mjs",
+    "test": "node tests/run.mjs",
+    "test:quick": "node tests/run.mjs --quick"
   },
   "devDependencies": {
     "@types/three": "0.128.0",
+    "playwright": "1.63.0",
+    "three": "0.128.0",
     "typescript": "6.0.3"
   }
 }

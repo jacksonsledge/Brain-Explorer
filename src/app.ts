@@ -2061,6 +2061,10 @@ function hexArr(hex){ var c=new THREE.Color(hex); return [c.r,c.g,c.b]; }
 
 /* --------------------------------------------------------------- three */
 var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+// Don't stop to ask the graphics driver for an error report after compiling each shader: asking makes it finish
+// every shader before starting the next, instead of compiling them side by side. The app's shaders are fixed and
+// tested, and three.js recommends this setting for finished apps. It makes opening a mode much quicker.
+renderer.debug.checkShaderErrors=false;
 var pixelRatio=Math.min(window.devicePixelRatio||1,1.5);
 renderer.setPixelRatio(pixelRatio);
 var scene=new THREE.Scene();
@@ -2118,6 +2122,26 @@ function aoShade(mat){
 var cortexMat=aoShade(new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:0.5,metalness:0,clearcoat:0.35,clearcoatRoughness:0.38,transparent:true}));
 var cortexMeshes=[];
 
+// Drawing a shape with shared corners. The app's own code works on each brain half as separate triangles (three
+// points per triangle, so a triangle's lobe, colour and tap are simple to look up), but the graphics chip only needs
+// each point once: sharing corners cuts the points it processes from about 224,000 to 38,000 per half. So while
+// the scene is being drawn, `mesh.geometry` is the light shared-corner copy; the rest of the time it is the full
+// version. Colours written to the full version are copied over whenever they change (`needsUpdate = true`).
+var drawing=0;
+(function(){ var plain=renderer.render;
+  renderer.render=function(sc,cam){ drawing++; try{ plain.call(this,sc,cam); } finally{ drawing--; } }; })();
+function drawShared(mesh,light){
+  var full=mesh.geometry, idx=light.index.array, fc=full.attributes.color, lc=light.attributes.color;
+  mesh.userData.light=light;
+  Object.defineProperty(mesh,'geometry',{configurable:true,
+    get:function(){ return drawing?light:full; },
+    set:function(g){ full=g; }});  // the tap search briefly swaps in its own copy
+  if(!fc || !lc) return;
+  Object.defineProperty(fc,'needsUpdate',{configurable:true,set:function(v){ if(!v) return;
+    var a=fc.array, b=lc.array;  // each triangle corner -> its shared point (corners of one point carry one colour)
+    for(var q=0;q<idx.length;q++){ var s=q*3, d=idx[q]*3; b[d]=a[s]; b[d+1]=a[s+1]; b[d+2]=a[s+2]; }
+    lc.needsUpdate=true; }});
+}
 function buildHemisphere(side){
   var g=new THREE.SphereGeometry(1,224,168);
   var pos=g.attributes.position, n=pos.count, dirs=new Float32Array(n*3), aoA=new Float32Array(n);
@@ -2174,7 +2198,7 @@ function buildHemisphere(side){
   var IA=g.index.array;
   g.setAttribute('dir',new THREE.BufferAttribute(dirs,3)); g.setAttribute('ao',new THREE.BufferAttribute(aoA,1));
   g.computeVertexNormals();
-  var ng=g.toNonIndexed(); g.dispose();
+  var ng=g.toNonIndexed(); // the full version: three points per triangle; g stays as the light copy that is drawn
   var dir=ng.attributes.dir, nF=dir.count/3, faceReg=new Uint8Array(nF);
   for(var f2=0;f2<nF;f2++){
     var b=f2*3;
@@ -2185,8 +2209,10 @@ function buildHemisphere(side){
   for(var vq=0;vq<nF*3;vq++){ var gi=IA[vq]; vReg[vq]=reg1[gi]; vReg2[vq]=reg2[gi]; vMix[vq]=regW[gi]; }
   var fUni=new Uint8Array(nF); for(var fq=0;fq<nF;fq++){ var b3=fq*3; fUni[fq]=(vReg[b3]===vReg[b3+1] && vReg[b3]===vReg[b3+2] && !vMix[b3] && !vMix[b3+1] && !vMix[b3+2])?1:0; } // painted in one step
   ng.setAttribute('color',new THREE.BufferAttribute(new Float32Array(nF*9),3));
+  g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*3),3));
   var mesh=new THREE.Mesh(ng,cortexMat);
   mesh.userData={cortex:true,faceReg:faceReg,vReg:vReg,vReg2:vReg2,vMix:vMix,fUni:fUni};
+  drawShared(mesh,g);
   mesh.renderOrder=2;
   brain.add(mesh); cortexMeshes.push(mesh);
   return mesh;
@@ -2450,7 +2476,7 @@ function cordZ(y){ if(y>=CY[0]) return CZ[0]; for(var i=1;i<CY.length;i++){ if(y
   var mini=new THREE.Group(); mini.position.set(0,1.8,0); mini.scale.setScalar(0.16); nerveGroup.add(mini);
   var bm=nmat('n_brain');
   [leftHemi,rightHemi].concat(R.cerebellum.meshes,R.midbrain.meshes,R.pons.meshes,R.medulla.meshes).forEach(function(src){
-    var m=new THREE.Mesh(src.geometry,bm); m.position.copy(src.position); m.scale.copy(src.scale);
+    var m=new THREE.Mesh(src.userData.light||src.geometry,bm); m.position.copy(src.position); m.scale.copy(src.scale);
     addN('n_brain',m,mini);
   });
 
@@ -2631,7 +2657,7 @@ function menMat(layer,opts,brainOp,diseaseOp){
   function blob(id,mat,c,sc){ var m=addMen(id,new THREE.SphereGeometry(1,48,32),mat); m.position.set(c[0],c[1],c[2]); m.scale.set(sc[0],sc[1],sc[2]); return m; }
   // pia: follows every fold of the cortex, cerebellum and brainstem
   cortexMeshes.forEach(function(src,i){
-    var sd=i===0?1:-1, pm=addMen('pia',src.geometry,mPia);
+    var sd=i===0?1:-1, pm=addMen('pia',src.userData.light,mPia);
     pm.scale.setScalar(1.008); pm.position.set(0.34*sd,0.15,0).multiplyScalar(-0.008);
   });
   var cb=R.cerebellum.meshes[0], cbp=addMen('pia',cb.geometry,mPia); cbp.scale.setScalar(1.012); cbp.position.set(0,-0.38,-0.62).multiplyScalar(-0.012);

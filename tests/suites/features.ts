@@ -23,6 +23,19 @@ export default async function (browser: Browser): Promise<string[]> {
   await p.evaluate(() => window.__t.setXray(true)); await wait(p, 300);
   if ((await p.evaluate(() => window.__t.selected)) !== 'hippocampus') P('slice: switching back to X-ray dropped the chosen deep part');
   await p.evaluate(() => { window.__t.select(null); window.__t.setXray(false); });
+  // --- each brain half is drawn from its light shared-corner copy, with the same colours as the full version
+  const light = await p.evaluate(() => { const T = window.__t; T.setMode('brain'); T.select('motor'); const out: string[] = [];
+    T.cortexMeshes.forEach((m: any, mi: number) => { const L = m.userData.light, full = m.geometry;
+      if (!L || full.index || L.attributes.position.count * 4 > full.attributes.position.count) { out.push(`half ${mi}: no light copy`); return; }
+      const idx = L.index.array, a = full.attributes.color.array, b = L.attributes.color.array;
+      let bad = 0; for (let q = 0; q < idx.length; q++) for (let d = 0; d < 3; d++) if (Math.abs(a[q * 3 + d] - b[idx[q] * 3 + d]) > 1e-6) bad++;
+      if (bad) out.push(`half ${mi}: ${bad} colours differ between the drawn copy and the full shape`); });
+    // what the graphics chip receives: shared corners only
+    let s: any = T.brain; while (s.parent) s = s.parent; const gl = T.renderer.getContext(), da = gl.drawArrays; let flat = 0;
+    gl.drawArrays = function (m: number, f: number, n: number) { flat += n; return da.call(gl, m, f, n); }; T.renderer.render(s, T.camera); gl.drawArrays = da;
+    if (flat > 100000) out.push(`the brain halves were drawn without shared corners (${flat} separate points)`);
+    T.select(null); return out; });
+  problems.push(...light);
   // --- glow and outline (src/vendor/three-glow.ts). The app quietly turns them off if they fail, so call them directly.
   const fx = await p.evaluate(() => { const T = window.__t, r: Record<string, unknown> = {}; T.select('cerebellum');
     try { T.renderOutline(); const rt = T.olPass.renderTargetEdgeBuffer1, px = new Uint8Array(rt.width * rt.height * 4); T.renderer.readRenderTargetPixels(rt, 0, 0, rt.width, rt.height, px);

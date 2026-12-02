@@ -2096,6 +2096,41 @@ var REGIONS           = [
   damage:'When it is cut, as in rare surgery for severe epilepsy, each half of the brain can act somewhat independently, a condition called split-brain.',
   fact:'Split-brain research by Roger Sperry and colleagues earned Sperry a share of the 1981 Nobel Prize in Physiology or Medicine.',
   view:{az:10,el:25}},
+ {id:'lat_vent',kind:'deep',group:'Fluid spaces (ventricles)',name:'Lateral Ventricles',short:'Lateral ventricles',color:'#4dabf7',fluid:true,
+  where:'Two C-shaped spaces, one deep inside each half of the brain',
+  summary:'The largest of the brain\u2019s four connected fluid spaces. Each one curves from the front of the brain, back over the thalamus, and then down and forward into the temporal lobe. They are filled with cerebrospinal fluid, a clear, watery liquid. A thin wall called the septum pellucidum separates the two at the front, and each opens into the third ventricle through a small hole, the interventricular foramen.',
+  funcs:['Hold much of the fluid inside the brain','House the choroid plexus, which makes most of the fluid','Pass the fluid on to the third ventricle through two small openings'],
+  damage:'If the fluid cannot drain away, it builds up and the ventricles swell. This is called hydrocephalus. It can cause headaches, sickness and drowsiness, and in babies the head grows too fast. A thin tube called a shunt can carry the extra fluid away. The ventricles also look larger in Alzheimer\u2019s disease, because the brain tissue around them shrinks.',
+  fact:'Each lateral ventricle has five parts: a front horn, a body, a wide meeting point called the atrium, a back horn, and a lower horn that curls down into the temporal lobe.',
+  view:{az:35,el:22}, zoom:0.85},
+ {id:'third_vent',kind:'deep',group:'Fluid spaces (ventricles)',name:'Third Ventricle',short:'Third ventricle',color:'#74c0fc',fluid:true,
+  where:'A thin slit in the middle of the brain, between the two halves of the thalamus',
+  summary:'A narrow, flat space on the midline. Its side walls are the thalamus and, lower down, the hypothalamus. Fluid enters it from both lateral ventricles and leaves at the back through the cerebral aqueduct. In most people a small bridge of tissue, the interthalamic adhesion, crosses it.',
+  funcs:['Collects the fluid from both lateral ventricles','Passes it down into the cerebral aqueduct','Its floor and walls touch the hypothalamus, near the pituitary stalk'],
+  damage:'A blockage here, for example from a small growth called a colloid cyst near its front, can suddenly stop fluid leaving the lateral ventricles and needs urgent care. Surgeons can treat some kinds of hydrocephalus by making a tiny opening in its floor, so the fluid can flow around a blockage.',
+  fact:'It is only a few millimeters wide, like a slot between the two thalami, yet the fluid from both sides of the brain passes through it.',
+  view:{az:5,el:12}, zoom:0.75},
+ {id:'aqueduct',kind:'deep',group:'Fluid spaces (ventricles)',name:'Cerebral Aqueduct',short:'Cerebral aqueduct',color:'#3bc9db',fluid:true,
+  where:'A narrow channel through the back of the midbrain',
+  summary:'A thin tube about 1.5 centimeters long that carries the fluid from the third ventricle down to the fourth. It runs through the back part of the midbrain and is the narrowest part of the whole route.',
+  funcs:['Connects the third and fourth ventricles','Carries all the fluid made in the upper ventricles'],
+  damage:'Because it is so narrow, it is the most common place for the flow to be blocked, which causes hydrocephalus. Some babies are born with a narrowed aqueduct, and a growth pressing on the midbrain can also close it.',
+  fact:'It is only about 1 to 2 millimeters wide, narrower than a drinking straw, yet roughly half a liter of fluid passes through it every day.',
+  view:{az:8,el:0}, zoom:0.7},
+ {id:'fourth_vent',kind:'deep',group:'Fluid spaces (ventricles)',name:'Fourth Ventricle',short:'Fourth ventricle',color:'#38d9a9',fluid:true,
+  where:'A tent-shaped space between the brainstem and the cerebellum',
+  summary:'Its diamond-shaped floor is the back of the pons and the upper medulla, and its pointed roof rises into the cerebellum. Three small openings, one in the middle at the bottom and one at each side, let the fluid out into the space around the brain and spinal cord. Below, it narrows into the tiny central canal of the spinal cord.',
+  funcs:['Receives the fluid from the cerebral aqueduct','Lets it out through three openings into the space around the brain','Continues down as the central canal of the spinal cord'],
+  damage:'If its openings are blocked, or a growth in the cerebellum presses on it, fluid builds up in all the ventricles above. Its floor lies over centers for breathing, swallowing and eye movement, so problems here can affect these too.',
+  fact:'The fluid that leaves it bathes the whole brain and spinal cord. Doctors can take a small sample of it from the lower back, below the end of the spinal cord, to check for infections such as meningitis.',
+  view:{az:60,el:-8}, zoom:0.75},
+ {id:'choroid',kind:'deep',group:'Fluid spaces (ventricles)',name:'Choroid Plexus',short:'Choroid plexus',color:'#f06595',fluid:true,
+  where:'Frilly tufts of tiny blood vessels on the walls of the ventricles',
+  summary:'The fluid factory. These soft, folded tufts are packed with tiny blood vessels covered by a special layer of cells. The cells take water and salts from the blood and make clear cerebrospinal fluid, while keeping out most cells and large proteins. Tufts lie in the lateral ventricles, with a large bulge in each atrium, and in the roofs of the third and fourth ventricles.',
+  funcs:['Makes most of the cerebrospinal fluid','Controls what passes from the blood into the fluid','Helps keep the fluid around the brain clean and steady'],
+  damage:'Rarely, a growth here makes too much fluid. Infections can spread into the fluid through it, and bleeding from it in premature babies can lead to hydrocephalus.',
+  fact:'The fluid it makes is nearly free of blood cells and has very little protein. That is why healthy cerebrospinal fluid is as clear as water.',
+  view:{az:40,el:24}, zoom:0.85},
  {id:'dura',kind:'cover',group:'Coverings (meninges)',name:'Dura Mater',short:'Dura mater',color:'#b8c4d6',
   where:'Tough outer layer, just under the skull',
   summary:'The thick, tough outermost layer of the meninges. It lines the inside of the skull and folds inward to form the falx, between the hemispheres, and the tentorium, above the cerebellum. Large veins called venous sinuses run inside it. It covers the whole brain, including the cerebellum and brainstem.',
@@ -4246,6 +4281,37 @@ function sph(r){ return new THREE.SphereGeometry(r,28,20); }
   addDeepTube('pituitary',pm,[[0,-0.09,0.2],[0,-0.16,0.21],[0,-0.22,0.22]],0.012,10);
 })();
 
+/* ---- the fluid's journey: dots that follow the fluid from where it is made to where it rejoins the blood */
+var csfFlow=(function(){
+  var routes=[], V=function(a){ return new THREE.Vector3(a[0],a[1],a[2]); };
+  function route(pts){ var c=new THREE.CatmullRomCurve3(pts.map(V),false,'centripetal'), L=c.getLength(); routes.push({p:c.getSpacedPoints(Math.max(40,Math.round(L*300))),L:L}); }
+  var down=[[0,0.03,-0.04],[0,0.02,-0.1],[0,-0.06,-0.083],[0,-0.15,-0.08],[0,-0.24,-0.1],[0,-0.33,-0.18],[0,-0.45,-0.22],[0,-0.6,-0.24],[0,-0.7,-0.28],[0,-0.76,-0.38]];
+  [1,-1].forEach(function(s){
+    var made=[[s*0.17,0.235,-0.31],[s*0.12,0.315,-0.18],[s*0.085,0.335,-0.04],[s*0.065,0.31,0.14],[s*0.03,0.245,0.175],[0,0.19,0.15],[0,0.1,0.08]];
+    // around the cerebellum, then up over the back and top of the brain to the vein along the top
+    var over=[[s*0.05,-0.8,-0.62],[s*0.1,-0.7,-0.92],[s*0.12,-0.45,-1.07]].concat([lat(-0.95,-0.1),lat(-0.85,0.4),lat(-0.6,0.72),lat(-0.35,0.88)].map(function(d){ return surfacePoint(d,s,0.035).toArray(); })).concat([[s*0.03,0.79,-0.22]]);
+    route(made.concat(down).concat(over));
+  });
+  route([[0,-0.76,-0.38],[0,-0.95,-0.4],[0,-1.2,-0.42]]); // and down around the spinal cord
+  var tot=0; routes.forEach(function(r){ tot+=r.L; });
+  var N=160, who=new Uint16Array(N), ph=new Float32Array(N), pos=new Float32Array(N*3), k=0;
+  routes.forEach(function(r,ri){ var n=ri===routes.length-1?N-k:Math.round(N*r.L/tot); for(var i=0;i<n && k<N;i++,k++){ who[k]=ri; ph[k]=(i+0.5)/n; } });
+  var cv=document.createElement('canvas'); cv.width=cv.height=64; var g=cv.getContext('2d'), gr=g.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(0.45,'rgba(255,255,255,0.85)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(0,0,64,64);
+  var geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  var pts=new THREE.Points(geo,new THREE.PointsMaterial({color:'#1c7ed6',size:0.045,map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:true}));
+  pts.renderOrder=40; pts.visible=false; pts.frustumCulled=false; brain.add(pts);
+  function place(){ for(var i=0;i<N;i++){ var r=routes[who[i]], q=r.p[Math.min(r.p.length-1,Math.floor(ph[i]*(r.p.length-1)))], o=i*3; pos[o]=q.x; pos[o+1]=q.y; pos[o+2]=q.z; } geo.attributes.position.needsUpdate=true; }
+  place();
+  // shown while a fluid space is chosen in Brain mode; returns true while the dots are moving
+  return {points:pts, update:function(dt){
+    var on=mode==='brain' && !!selected && !!R[selected].fluid && xrayT>0.5 && !cutOn;
+    pts.visible=on; if(!on || !flowOn) return false;
+    for(var i=0;i<N;i++){ ph[i]+=dt*0.07/routes[who[i]].L; if(ph[i]>=1) ph[i]-=1; }
+    place(); return true;
+  }};
+})();
+
 /* ---- blood vessels */
 var vesselMeshes=[], vesselsOn=true, hbT=0;
 var flowOn=!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -4629,6 +4695,95 @@ function setMeninges(on){
   var snm=deepMat('snigra');
   [1,-1].forEach(function(s){ addDeep('snigra',new THREE.SphereGeometry(1,24,16),snm,s*0.06,-0.12,0.04,0.05,0.018,0.035); });
 })();
+/* ---- the fluid-filled spaces (ventricles) and the choroid plexus that makes their fluid */
+// A closed, smooth tube through control points [x,y,z,rx,ry]: rx is the half-width across, ry the half-height
+// (or, with `ref`, the half-depth toward that direction). The ends close to a point, so the shape is watertight
+// and the slice view can fill its cut face. `under` squashes the side opposite `ref` (the fourth ventricle's
+// floor); `bump` adds the soft, frilly surface of the choroid plexus.
+function fluidTube(pts,N,M,opts ){
+  opts=opts||{};
+  var c=new THREE.CatmullRomCurve3(pts.map(function(a){ return new THREE.Vector3(a[0],a[1],a[2]); }),false,'centripetal');
+  var L=c.getLength(), pos=new Float32Array((N+1)*M*3), idx=[], P=new THREE.Vector3(), A=new THREE.Vector3(), B=new THREE.Vector3(), T=new THREE.Vector3(), U=new THREE.Vector3(), S=new THREE.Vector3();
+  var REF=opts.ref?new THREE.Vector3().fromArray(opts.ref):new THREE.Vector3(0,1,0), ALT=new THREE.Vector3(0,0,1), maxR=0;
+  pts.forEach(function(a){ maxR=Math.max(maxR,a[3],a[4]); });
+  var e=Math.min(0.3,1.3*maxR/L);
+  for(var i=0;i<=N;i++){
+    var t=i/N; c.getPoint(t,P); c.getPoint(Math.min(1,t+0.003),A); c.getPoint(Math.max(0,t-0.003),B); T.subVectors(A,B).normalize();
+    var ref=Math.abs(T.dot(REF))>0.9?ALT:REF; U.copy(ref).addScaledVector(T,-ref.dot(T)).normalize(); S.crossVectors(T,U);
+    var f=t*(pts.length-1), k=Math.min(pts.length-2,Math.floor(f)), w=f-k; w=w*w*(3-2*w);
+    var p0=pts[k], p1=pts[k+1], rx=p0[3]+(p1[3]-p0[3])*w, ry=p0[4]+(p1[4]-p0[4])*w;
+    var cap=Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,e-t)/e,2)))*Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,t-(1-e))/e,2))); // round, closed ends
+    for(var j=0;j<M;j++){
+      var an=j/M*Math.PI*2, cs=Math.cos(an), sn=Math.sin(an), g=cap;
+      if(opts.bump) g*=1+opts.bump*NOISE(P.x*55+cs*1.6,P.y*55+sn*1.6,P.z*55+cs*sn);
+      var up=sn<0 && opts.under!=null?ry*opts.under:ry, o=(i*M+j)*3;
+      pos[o]=P.x+(S.x*rx*cs+U.x*up*sn)*g; pos[o+1]=P.y+(S.y*rx*cs+U.y*up*sn)*g; pos[o+2]=P.z+(S.z*rx*cs+U.z*up*sn)*g;
+    }
+  }
+  for(var i2=0;i2<N;i2++) for(var j2=0;j2<M;j2++){ var a0=i2*M+j2, a1=i2*M+(j2+1)%M, b0=a0+M, b1=a1+M; idx.push(a0,b0,a1,a1,b0,b1); }
+  var g2=new THREE.BufferGeometry(); g2.setAttribute('position',new THREE.BufferAttribute(pos,3)); g2.setIndex(idx);
+  // make the triangles face outward (checked on one triangle in the middle of the tube)
+  var mid=Math.floor(N/2)*M, va=new THREE.Vector3().fromArray(pos,mid*3), vb=new THREE.Vector3().fromArray(pos,(mid+M)*3), vc=new THREE.Vector3().fromArray(pos,(mid+1)*3), cen=new THREE.Vector3();
+  for(var q=0;q<M;q++) cen.add(new THREE.Vector3().fromArray(pos,(mid+q)*3)); cen.multiplyScalar(1/M);
+  if(vb.clone().sub(va).cross(vc.clone().sub(va)).dot(va.clone().sub(cen))<0){ for(var r=0;r<idx.length;r+=3){ var tmp=idx[r+1]; idx[r+1]=idx[r+2]; idx[r+2]=tmp; } g2.setIndex(idx); }
+  g2.computeVertexNormals();
+  return g2;
+}
+// mirror control points to the other side, keeping their sizes
+function mir5(pts,s){ return pts.map(function(a){ return [s*a[0]].concat(a.slice(1)); }); }
+var fluidMeshes=[], FLUID_IDS=['lat_vent','third_vent','aqueduct','fourth_vent','choroid'];
+function addFluid(id,geo,mat){ var m=addPart(id,geo,mat,true); m.userData.fluid=true; m.renderOrder=1; m.visible=false; fluidMeshes.push(m); return m; }
+// the fourth ventricle follows the back of the brainstem: where its floor is, and which way is "away from the brainstem"
+function stemBack(t){ var c=stemCurve.getPointAt(t), tg=stemCurve.getTangentAt(t), b=new THREE.Vector3(0,-tg.z,tg.y).normalize(); return {c:c,b:b,r:0.12*stemTaper(t)}; }
+(function(){
+  var lv=deepMat('lat_vent'), tv=deepMat('third_vent'), aq=deepMat('aqueduct'), fv=deepMat('fourth_vent'), cp=deepMat('choroid');
+  [lv,tv,aq,fv].forEach(function(m){ m.roughness=0.25; });
+  cp.roughness=0.7;
+  [1,-1].forEach(function(s){
+    // lateral ventricle: front horn, body, atrium, then the lower (temporal) horn curling down and forward above the hippocampus
+    addFluid('lat_vent',fluidTube(mir5([[0.055,0.24,0.46,0.015,0.025],[0.055,0.275,0.38,0.03,0.055],[0.06,0.31,0.25,0.035,0.055],[0.07,0.335,0.10,0.045,0.045],
+      [0.085,0.34,-0.06,0.05,0.045],[0.12,0.32,-0.2,0.05,0.045],[0.17,0.25,-0.31,0.045,0.05],[0.24,0.13,-0.36,0.03,0.03],[0.30,0.01,-0.30,0.028,0.018],
+      [0.36,-0.08,-0.18,0.028,0.017],[0.40,-0.125,-0.06,0.025,0.016],[0.405,-0.145,0.04,0.012,0.01]],s),160,20),lv);
+    // the back (occipital) horn, from the atrium toward the back of the brain
+    addFluid('lat_vent',fluidTube(mir5([[0.17,0.25,-0.31,0.04,0.04],[0.175,0.22,-0.44,0.03,0.03],[0.16,0.2,-0.55,0.015,0.015],[0.145,0.19,-0.6,0.005,0.005]],s),40,16),lv);
+    // the interventricular foramen: the small opening from the lateral ventricle into the third ventricle
+    addFluid('lat_vent',fluidTube(mir5([[0.065,0.3,0.2,0.012,0.012],[0.03,0.245,0.175,0.012,0.012],[0.0,0.2,0.16,0.012,0.012]],s),24,12),lv);
+    // choroid plexus along the floor of the body and atrium (its large bulge, the glomus) and into the lower horn
+    addFluid('choroid',fluidTube(mir5([[0.055,0.29,0.19,0.006,0.006],[0.07,0.305,0.08,0.012,0.01],[0.09,0.31,-0.07,0.014,0.012],[0.13,0.29,-0.21,0.018,0.016],
+      [0.17,0.235,-0.31,0.026,0.024],[0.235,0.12,-0.35,0.016,0.014],[0.29,0.01,-0.29,0.011,0.01],[0.345,-0.075,-0.18,0.01,0.009],[0.38,-0.115,-0.07,0.008,0.007]],s),150,14,{bump:0.35}),cp);
+    // and two thin strands in the roof of the third ventricle
+    addFluid('choroid',fluidTube(mir5([[0.004,0.195,0.14,0.005,0.005],[0.004,0.2,0.02,0.006,0.006],[0.004,0.186,-0.09,0.005,0.005]],s),40,10,{bump:0.3}),cp);
+  });
+  // third ventricle: a thin, flat space on the midline, drawn from its side outline, with the hole where the
+  // interthalamic adhesion crosses it and the small recesses at its front, bottom and back
+  var sh=new THREE.Shape();
+  sh.moveTo(0.1,0.21);
+  sh.splineThru([[0.15,0.19],[0.17,0.12],[0.2,0.02],[0.235,-0.03],[0.215,-0.06],[0.2,-0.105],[0.17,-0.06],[0.1,-0.035],[0.02,-0.02],[-0.07,-0.005],[-0.1,0.0],
+    [-0.13,0.03],[-0.18,0.06],[-0.15,0.09],[-0.17,0.13],[-0.1,0.19],[0.0,0.21],[0.1,0.21]].map(function(a){ return new THREE.Vector2(a[0],a[1]); }));
+  var hole=new THREE.Path(); hole.absarc(-0.03,0.1,0.026,0,Math.PI*2,true); sh.holes.push(hole);
+  var tg=new THREE.ExtrudeGeometry(sh,{depth:0.012,bevelEnabled:true,bevelThickness:0.006,bevelSize:0.005,bevelSegments:3,curveSegments:24,steps:1});
+  tg.rotateY(-Math.PI/2); tg.translate(0.006,0,0); tg.deleteAttribute('uv'); tg.computeVertexNormals();
+  addFluid('third_vent',tg,tv);
+  // cerebral aqueduct: through the back of the midbrain, from the third ventricle down to the fourth
+  var f0=stemBack(0.27), top=f0.c.clone().addScaledVector(f0.b,0.86*f0.r);
+  addFluid('aqueduct',fluidTube([[0,0.03,-0.1,0.01,0.01],[0,-0.06,-0.083,0.01,0.01],[0,-0.15,-0.08,0.011,0.011],[0,-0.23,-0.095,0.01,0.01],[0,top.y+0.005,top.z+0.01,0.01,0.01]],60,12),aq);
+  // fourth ventricle: tent-shaped, its floor on the back of the pons and upper medulla, its roof peaking into the
+  // cerebellum, widest where the pons meets the medulla
+  var fp=[], T0=0.27, T1=0.78;
+  for(var i=0;i<=10;i++){ var u=i/10, t=T0+(T1-T0)*u, sb=stemBack(t), F=sb.c.clone().addScaledVector(sb.b,0.86*sb.r);
+    var wd=0.008+0.1*(u<0.6?Math.sin(Math.PI/2*u/0.6):Math.cos(Math.PI/2*(u-0.6)/0.4)), dp=0.006+0.06*Math.pow(Math.sin(Math.PI*Math.min(1,u*1.1)),1.2);
+    fp.push([F.x,F.y,F.z,wd,dp]); }
+  addFluid('fourth_vent',fluidTube(fp,90,24,{ref:[0,0,-1],under:0.25}),fv);
+  // its two side pockets (lateral recesses), curving around the brainstem to the side openings
+  var sbm=stemBack(0.57), Fm=sbm.c.clone().addScaledVector(sbm.b,0.86*sbm.r);
+  [1,-1].forEach(function(s){
+    addFluid('fourth_vent',fluidTube([[s*0.04,Fm.y,Fm.z-0.008,0.016,0.016],[s*0.1,Fm.y-0.008,Fm.z+0.005,0.016,0.015],[s*0.14,Fm.y-0.015,Fm.z+0.045,0.013,0.012],[s*0.155,Fm.y-0.02,Fm.z+0.085,0.008,0.008]],36,12),fv);
+  });
+  // choroid plexus in the lower roof of the fourth ventricle
+  var cpp=[]; for(var k=0;k<=4;k++){ var u2=0.5+0.35*k/4, sb2=stemBack(T0+(T1-T0)*u2), F2=sb2.c.clone().addScaledVector(sb2.b,0.86*sb2.r+0.6*(0.006+0.06*Math.pow(Math.sin(Math.PI*Math.min(1,u2*1.1)),1.2))); cpp.push([F2.x,F2.y,F2.z,0.007,0.007]); }
+  addFluid('choroid',fluidTube(cpp,40,10,{bump:0.3}),cp);
+  fluidMeshes.forEach(function(m){ if(m.userData.region==='choroid') m.renderOrder=2; });
+})();
 /* ---- performance: merge many small tubes into a few meshes (far fewer draw calls) */
 function mergeMeshes(list){
   var pos=[],nor=[],uv=[],idx=[],vo=0;
@@ -5009,6 +5164,11 @@ anchors.cingulate={p:new THREE.Vector3(0.06,0.57,0),n:null};
 anchors.insula={p:new THREE.Vector3(0.58,0,0.08),n:null};
 anchors.callosum={p:new THREE.Vector3(0,0.49,0),n:null};
 anchors.snigra={p:new THREE.Vector3(0.06,-0.12,0.04),n:null};
+anchors.lat_vent={p:new THREE.Vector3(0.085,0.36,-0.06),n:null};
+anchors.third_vent={p:new THREE.Vector3(0,0.05,0.1),n:null};
+anchors.aqueduct={p:new THREE.Vector3(0,-0.15,-0.08),n:null};
+anchors.fourth_vent={p:new THREE.Vector3(0,-0.47,-0.24),n:null};
+anchors.choroid={p:new THREE.Vector3(0.17,0.235,-0.31),n:null};
 anchors.dura={p:surfacePoint([MEN_DC.x,MEN_DC.y,MEN_DC.z],1,0.07),n:MEN_DC.clone()};
 anchors.arachnoid={p:surfacePoint(lat(0.62,0.05),1,0.05),n:new THREE.Vector3().fromArray(lat(0.62,0.05)).normalize()};
 anchors.pia={p:surfacePoint(lat(-0.62,-0.1),1,0.03),n:new THREE.Vector3().fromArray(lat(-0.62,-0.1)).normalize()};
@@ -5227,6 +5387,31 @@ function cnSync(){
   var mus=on?(CN_MUS[on]||[]):[]; Object.keys(cnEyeMus).forEach(function(k){ cnEyeMus[k].forEach(function(m){ var lit=mus.indexOf(k)>=0; m.material.emissiveIntensity=lit?0.45:0; m.material.color.set(lit?'#ff6a55':'#c4524a'); }); });
   if(changed) applyVisibility(); // the blood vessels step aside while a cranial nerve is shown
 }
+// the journey of the cerebrospinal fluid, shown in the panel of each fluid space
+var FLUID_ROUTE=[
+  ['choroid','It is made by the choroid plexus, mostly in the two lateral ventricles.'],
+  ['lat_vent','It fills the lateral ventricles, then leaves each one through a small opening, the interventricular foramen.'],
+  ['third_vent','It collects in the thin third ventricle on the midline.'],
+  ['aqueduct','It runs down the narrow cerebral aqueduct, through the midbrain.'],
+  ['fourth_vent','It reaches the fourth ventricle and leaves through its three small openings.'],
+  ['arachnoid','It spreads over the brain and around the spinal cord, in the space under the arachnoid.'],
+  ['veins','It soaks back into the blood through small tufts, called arachnoid granulations, in the large vein along the top of the head.']];
+function fluidTree(tree,r){
+  tree.hidden=false;
+  var h=document.createElement('h3'); h.textContent='How the fluid flows'; tree.appendChild(h);
+  var ol=document.createElement('ol'); ol.className='steps';
+  FLUID_ROUTE.forEach(function(st){
+    var li=document.createElement('li'), c=R[st[0]]; li.appendChild(document.createTextNode(st[1]+' '));
+    if(st[0]===r.id) li.style.fontWeight='700';
+    else { var b=document.createElement('button'); b.type='button'; b.className='chip'; b.style.setProperty('--c',c.color); b.innerHTML='<i class="dot"></i>'; b.appendChild(document.createTextNode(c.short));
+      b.addEventListener('click',function(){ select(st[0]); }); li.appendChild(b); }
+    ol.appendChild(li);
+  });
+  tree.appendChild(ol);
+  var p=document.createElement('p'); p.className='dmg';
+  p.textContent='An adult has about 150 milliliters of this fluid, roughly two-thirds of a cup, and makes about half a liter a day, so it is renewed three to four times a day. The moving dots show its path. During deep sleep more of it seems to flow through the brain tissue, which may help wash away waste.';
+  tree.appendChild(p);
+}
 function cnFillTree(tree,r){
   tree.hidden=false;
   var t=document.createElement('h3'); t.textContent='How doctors test it'; tree.appendChild(t);
@@ -5396,8 +5581,11 @@ function applySectionColors(){
     });
   });
 }
+// the blood vessels step aside while a fluid space is chosen, so its shape and the moving fluid are easy to see
+var fluidShown=false;
+function fluidSync(){ var on=!!(mode==='brain' && selected && R[selected] && R[selected].fluid); if(on!==fluidShown){ fluidShown=on; applyVisibility(); } }
 function refreshUI(){
-  bpSync(); cnSync();
+  bpSync(); cnSync(); fluidSync();
   if(mode==='spine' || mode==='senses' || mode==='think' || mode==='hw' || mode==='sleep' || mode==='mind') applyVisibility();
   updateDD(); applyColors(); menOpacity(); updateLayerCard();
   REGIONS.forEach(function(r){
@@ -5448,7 +5636,7 @@ function setXray(on){
 }
 function setVessels(on){
   vesselsOn=on; $('#bVessels').setAttribute('aria-pressed',on?'true':'false'); $('#bFlow').classList.toggle('off',!on);
-  vesselMeshes.forEach(function(m){ m.visible=on && !bpShown && !cnShown; });
+  vesselMeshes.forEach(function(m){ m.visible=on && !bpShown && !cnShown && !fluidShown; });
   if(!on && selected && R[selected].kind==='vessel') select(null);
   if(!on && hovered && R[hovered].kind==='vessel') setHover(null);
 }
@@ -5519,6 +5707,11 @@ var WONDER={
  hypothalamus:["About the size of an almond, the hypothalamus keeps your body close to 37 °C (98.6 °F), whether you are out in the snow or the summer heat.", "Genesis 8:22", "While the earth remaineth, seedtime and harvest, and cold and heat, and summer and winter, and day and night shall not cease."],
  pituitary:["The pea-sized pituitary gland sends out hormones that guide growth, energy and much more, which is why it is often called the master gland.", "Luke 2:52", "And Jesus increased in wisdom and stature, and in favour with God and man."],
  basal:["Practice hands a skill over to the basal ganglia, so that tying your shoes or riding a bike becomes smooth and automatic.", "Isaiah 28:10", "For precept must be upon precept, precept upon precept; line upon line, line upon line; here a little, and there a little:"],
+ lat_vent:["The fluid holds the brain up: floating in it, a brain of about 1.4 kilograms weighs only about 25 to 50 grams, so it is not crushed by its own weight.", "Psalm 46:4", "There is a river, the streams whereof shall make glad the city of God, the holy place of the tabernacles of the most High."],
+ third_vent:["The walls of the third ventricle include the hypothalamus, which watches the blood and the fluid and helps keep your temperature, hunger and thirst in balance.", "Proverbs 18:4", "The words of a man\u2019s mouth are as deep waters, and the wellspring of wisdom as a flowing brook."],
+ aqueduct:["All the fluid made in the upper three ventricles, about half a liter a day, has to pass through this one channel, which is narrower than a drinking straw.", "Psalm 23:2", "He maketh me to lie down in green pastures: he leadeth me beside the still waters."],
+ fourth_vent:["After leaving the fourth ventricle, the fluid flows over the whole brain and down around the spinal cord, then soaks back into the blood through small tufts at the top of the head.", "Psalm 104:10", "He sendeth the springs into the valleys, which run among the hills."],
+ choroid:["The choroid plexus makes about half a liter of fluid every day, so the brain\u2019s fluid is fully renewed three to four times a day.", "Isaiah 58:11", "And the LORD shall guide thee continually, and satisfy thy soul in drought, and make fat thy bones: and thou shalt be like a watered garden, and like a spring of water, whose waters fail not."],
  snigra:["The substantia nigra looks dark because its cells hold neuromelanin, a pigment related to the melanin in skin and hair.", "Psalm 139:12", "Yea, the darkness hideth not from thee; but the night shineth as the day: the darkness and the light are both alike to thee."],
  hippocampus:["The hippocampus builds an inner map of places: some of its cells, called place cells, fire only when you are at one particular spot.", "Psalm 103:2", "Bless the LORD, O my soul, and forget not all his benefits:"],
  amygdala:["The amygdala helps you remember emotional moments vividly, which is why important days often stay so clear in your memory.", "Isaiah 41:10", "Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness."],
@@ -5600,7 +5793,8 @@ function fillPanel(r){
       kb.innerHTML='<i class="dot"></i>'; kb.appendChild(document.createTextNode(c.short)); kb.addEventListener('click',function(){ select(cid); }); kp.appendChild(kb); });
     tree.appendChild(kp);
     if(r.kind==='bpath') bpDamageUI(tree,r.id);
-  } else if(r.kind==='cnerve') cnFillTree(tree,r);
+  } else if(r.fluid) fluidTree(tree,r);
+  else if(r.kind==='cnerve') cnFillTree(tree,r);
   else if(r.kind==='sense') fillSense(r);
   else if(r.kind==='think') fillThink(r);
   else if(r.kind==='hw') fillHW(r);
@@ -6378,7 +6572,7 @@ function applyVisibility(){
   var spSel=(selected && R[selected] && R[selected].kind==='path')?selected:null;
   pathTubes.forEach(function(m){ m.visible=showAllPaths || m.userData.region===spSel; });
   REGIONS.forEach(function(r){ if(r.kind==='tract'){ var v=tractVisible(r.id); r.meshes.forEach(function(m){ m.visible=v; }); } });
-  vesselMeshes.forEach(function(v){ v.visible=(mode==='diseases')?!!(D && D.vessels && dView==='brain'):(mode!=='senses' && mode!=='think' && mode!=='hw' && mode!=='sleep' && mode!=='mind' && vesselsOn && !bpShown && !cnShown); });
+  vesselMeshes.forEach(function(v){ v.visible=(mode==='diseases')?!!(D && D.vessels && dView==='brain'):(mode!=='senses' && mode!=='think' && mode!=='hw' && mode!=='sleep' && mode!=='mind' && vesselsOn && !bpShown && !cnShown && !fluidShown); });
   var mv=menVisible(); menMeshes.forEach(function(m){ m.visible=mv && layerOn[m.userData.region]; });
   Object.keys(MEN_N).forEach(function(id){ R[id].meshes.forEach(function(m){ m.visible=mode!=='senses' && layerOn[MEN_N[id]]; }); });
   applySenseVis(); applyThinkVis(); applyHWVis(); applySleepVis(); applyMindVis();
@@ -10334,7 +10528,7 @@ function renderOutline(){
 }
 function kick(ms ){ renderUntil=Math.max(renderUntil,performance.now()+(ms||900)); }
 ['pointerdown','pointermove','pointerup','wheel','keydown','click','input','change','touchstart'].forEach(function(t){ window.addEventListener(t,function(){ kick(); },{passive:true,capture:true}); });
-var PRIORITY=['prefrontal','parietal','occipital','temporal','cerebellum','motor','sensory','premotor','pons','medulla','midbrain','broca','wernicke','auditory','thalamus','hippocampus','amygdala','basal','snigra','callosum','hypothalamus','cingulate','insula','pituitary','dura','arachnoid','pia','mca','aca','veins','carotid','vertebral','willis','pca','cn_olf','cn_opt','cn_ocul','cn_troch','cn_trig','cn_abd','cn_fac','cn_vest','cn_glos','cn_vag','cn_acc','cn_hypo'];
+var PRIORITY=['prefrontal','parietal','occipital','temporal','cerebellum','motor','sensory','premotor','pons','medulla','midbrain','broca','wernicke','auditory','thalamus','hippocampus','amygdala','basal','snigra','callosum','hypothalamus','cingulate','insula','pituitary','lat_vent','fourth_vent','third_vent','aqueduct','choroid','dura','arachnoid','pia','mca','aca','veins','carotid','vertebral','willis','pca','cn_olf','cn_opt','cn_ocul','cn_troch','cn_trig','cn_abd','cn_fac','cn_vest','cn_glos','cn_vag','cn_acc','cn_hypo'];
 function lblX(el,x,y){ var hw=(el._w||(el._w=el.offsetWidth||0))/2+4; if(hw>4 && W>hw*2 && x>=0 && x<=W){ x=clamp(x,hw,W-hw); if(y<toolsB+14 && x+hw>toolsL && toolsL-hw>=hw) x=toolsL-hw; } return x; }
 function setLbl(el,on,x ,y ){
   if(on) x=lblX(el,x,y);
@@ -10370,7 +10564,7 @@ function updateLabels(){
       else if(r.kind==='deep') show=xrayT>0.6 || (cutOn && mode==='brain' && !!cutAt[r.id]);
       else if(r.kind==='bpath') show=r.id===selected;
       else if(r.kind==='cnerve') show=false;
-      else if(r.kind==='vessel') show=vesselsOn;
+      else if(r.kind==='vessel') show=vesselsOn && !fluidShown;
       else if(r.kind==='cover') show=menVisible() && layerOn[r.id];
     }
     if(show && layerOf(r.id) && !layerOn[layerOf(r.id)]) show=false;
@@ -10420,8 +10614,12 @@ function frame(now){
   xrayT+=((xray?1:0)-xrayT)*(1-Math.exp(-dt*7));
   cortexMat.opacity=1-(mode==='diseases'?0.5:(mode==='senses'?0.72:(mode==='think'?0.8:(mode==='sleep'?(slv==='cycle'?0.42:0.82):(mode==='mind'?(csv==='states'?0.42:(csv==='moment'?0.55:(csv==='origin'?0.6:(csv==='mindw'?0.6:0.82)))):0.86)))))*xrayT; stemMats.forEach(function(sm){ sm.opacity=1-0.55*xrayT; sm.depthWrite=xrayT<0.05; }); cortexMat.depthWrite=xrayT<0.05;
   var vis=xrayT>0.02 && !(cnShown && mode==='brain'); // a cranial nerve view shows the brainstem without the deep parts in front of it
-  for(var i=0;i<deepMeshes.length;i++){ var dm=deepMeshes[i].material; deepMeshes[i].visible=vis; dm.opacity=xrayT*((mode==='senses'||mode==='think'||mode==='sleep'||mode==='mind') && dm.userData.seOp!=null?dm.userData.seOp:1); }
+  // the fluid spaces are shown only in Brain mode (Diseases has its own simpler ones, which swell with the disease)
+  for(var i=0;i<deepMeshes.length;i++){ var dm=deepMeshes[i].material; deepMeshes[i].visible=vis && (mode==='brain' || !deepMeshes[i].userData.fluid); dm.opacity=xrayT*((mode==='senses'||mode==='think'||mode==='sleep'||mode==='mind') && dm.userData.seOp!=null?dm.userData.seOp:1);
+    // while the choroid plexus is chosen, the ventricles around it turn see-through, so its tufts show inside them
+    if(deepMeshes[i].userData.fluid && deepMeshes[i].userData.region!=='choroid'){ var see=fluidShown && selected==='choroid'; if(see) dm.opacity*=0.3; dm.depthWrite=!see; } }
   if(cutOn) cutFrame();
+  var csfMoving=csfFlow.update(dt);
   if(bpShown){ for(var bi=0;bi<bpTex.length;bi++) bpTex[bi].offset.x-=dt*0.7; }
   if(mode==='spine' && signalsOn){ for(var pi=0;pi<pathTubes.length;pi++){ var pm=pathTubes[pi]; if(pm.visible && pm.userData.tex) pm.userData.tex.offset.x-=dt*0.8; } }
   if(mode==='diseases' && D) dFrame(dt);
@@ -10464,7 +10662,7 @@ function frame(now){
   var moving=Math.abs(tgt.az-cur.az)+Math.abs(tgt.el-cur.el)+Math.abs(tgt.zoom-cur.zoom)+Math.abs(tgt.pm-cur.pm)+Math.abs(tgt.fit-cur.fit)*0.2
     +(Math.abs(tgt.ox-cur.ox)+Math.abs(tgt.oy-cur.oy))*0.002+CENTER.distanceTo(CENTER_T)+Math.abs((xray?1:0)-xrayT)>0.0015;
   var busy=moving || autoSpin || pointers.size>0 || now<renderUntil || (mode==='diseases' && (dPlaying || dSnap!==null));
-  var anim=(mode==='brain' && vesselsOn && flowOn) || !!bpShown || (bodyView() && signalsOn) || ((mode==='senses'||mode==='think'||mode==='hw') && signalsOn) || (mode==='sleep' && (slv==='cycle'?(slPlaying || slMoving || signalsOn):signalsOn)) || (mode==='mind' && (csBusy() || signalsOn)) || (mode==='spine' && signalsOn && sView==='cross' && (showAllPaths || (selected && R[selected].kind==='path'))) ||
+  var anim=(mode==='brain' && vesselsOn && flowOn) || !!bpShown || csfMoving || (bodyView() && signalsOn) || ((mode==='senses'||mode==='think'||mode==='hw') && signalsOn) || (mode==='sleep' && (slv==='cycle'?(slPlaying || slMoving || signalsOn):signalsOn)) || (mode==='mind' && (csBusy() || signalsOn)) || (mode==='spine' && signalsOn && sView==='cross' && (showAllPaths || (selected && R[selected].kind==='path'))) ||
     (mode==='diseases' && D && ((D.dopamine && dView==='brain') || (D.tremor && dView==='body' && stageT>1.4) || ((D.wave||D.vessels||D.meninges) && dView==='brain' && stageT>1.3 && stageT<3.7)));
   if(busy || (anim && now-lastRender>=32)){
     if(busy && lastRender){ perfAcc+=now-lastRender; perfN++; if(perfN>=90){ var avg=perfAcc/perfN; perfAcc=0; perfN=0; if(avg>30 && pixelRatio>1){ pixelRatio=Math.max(1,pixelRatio-0.25); renderer.setPixelRatio(pixelRatio); renderer.setSize(W,H,false); } } }

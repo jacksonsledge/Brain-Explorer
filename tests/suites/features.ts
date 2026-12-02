@@ -36,6 +36,21 @@ export default async function (browser: Browser): Promise<string[]> {
     if (flat > 100000) out.push(`the brain halves were drawn without shared corners (${flat} separate points)`);
     T.select(null); return out; });
   problems.push(...light);
+  // --- the fluid spaces: choosing one moves the blood vessels aside and shows the moving fluid; they stay out of other modes
+  await p.evaluate(() => { const T = window.__t; T.setMode('brain'); T.select('fourth_vent'); }); await wait(p, 900);
+  const fl = await p.evaluate(() => { const T = window.__t; let sc: any = T.brain; while (sc.parent) sc = sc.parent; let dots: any = null, vesselsShown = 0, fluidShown = 0;
+    sc.traverse((o: any) => { if (o.isPoints && o.parent === T.brain && o.renderOrder === 40) dots = o; if (o.userData && T.R[o.userData.region] && T.R[o.userData.region].kind === 'vessel' && o.visible) vesselsShown++; if (o.userData && o.userData.fluid && o.visible) fluidShown++; });
+    return { xray: T.xray, dots: !!dots && dots.visible, vesselsShown, fluidShown, tree: document.querySelectorAll('#pTree ol.steps li').length }; });
+  if (!fl.xray) P('fluid: choosing the fourth ventricle did not turn on X-ray');
+  if (!fl.dots) P('fluid: the moving fluid is not shown');
+  if (fl.vesselsShown) P('fluid: the blood vessels did not step aside');
+  if (!fl.fluidShown) P('fluid: the fluid spaces are not shown');
+  if (fl.tree !== 7) P('fluid: the panel does not list the 7 steps of the fluid\'s route');
+  await p.evaluate(() => { window.__t.select(null); window.__t.setXray(false); window.__t.setMode('diseases'); window.__t.setXray(true); }); await wait(p, 900);
+  const fd = await p.evaluate(() => { let sc: any = window.__t.brain; while (sc.parent) sc = sc.parent; let n = 0, dots = false; sc.traverse((o: any) => { if (o.userData && o.userData.fluid && o.visible) n++; if (o.isPoints && o.renderOrder === 40 && o.visible) dots = true; }); return { n, dots }; });
+  if (fd.n || fd.dots) P('fluid: the Brain mode fluid spaces show in Diseases mode');
+  await p.evaluate(() => { window.__t.setXray(false); window.__t.setMode('brain'); }); await wait(p, 600);
+  if (await p.evaluate(() => { let sc: any = window.__t.brain; while (sc.parent) sc = sc.parent; let n = 0; sc.traverse((o: any) => { if (o.userData && window.__t.R[o.userData.region] && window.__t.R[o.userData.region].kind === 'vessel' && o.visible) n++; }); return n === 0; })) P('fluid: the blood vessels did not come back');
   // --- glow and outline (src/vendor/three-glow.ts). The app quietly turns them off if they fail, so call them directly.
   const fx = await p.evaluate(() => { const T = window.__t, r: Record<string, unknown> = {}; T.select('cerebellum');
     try { T.renderOutline(); const rt = T.olPass.renderTargetEdgeBuffer1, px = new Uint8Array(rt.width * rt.height * 4); T.renderer.readRenderTargetPixels(rt, 0, 0, rt.width, rt.height, px);

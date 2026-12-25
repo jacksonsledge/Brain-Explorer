@@ -37,7 +37,9 @@ export default async function (browser: Browser): Promise<string[]> {
     T.select(null); return out; });
   problems.push(...light);
   // --- the fluid spaces: choosing one moves the blood vessels aside and shows the moving fluid; they stay out of other modes
-  await p.evaluate(() => { const T = window.__t; T.setMode('brain'); T.select('fourth_vent'); }); await wait(p, 900);
+  await p.evaluate(() => { const T = window.__t; T.setMode('brain'); T.select('fourth_vent'); });
+  // X-ray fades in one step per drawn frame, and slow machines draw few frames, so wait for it rather than for a fixed time
+  await p.waitForFunction(() => { let sc: any = window.__t.brain; while (sc.parent) sc = sc.parent; let on = false; sc.traverse((o: any) => { if (o.isPoints && o.renderOrder === 40 && o.visible) on = true; }); return on; }, null, { timeout: 10000 }).catch(() => {});
   const fl = await p.evaluate(() => { const T = window.__t; let sc: any = T.brain; while (sc.parent) sc = sc.parent; let dots: any = null, vesselsShown = 0, fluidShown = 0;
     sc.traverse((o: any) => { if (o.isPoints && o.parent === T.brain && o.renderOrder === 40) dots = o; if (o.userData && T.R[o.userData.region] && T.R[o.userData.region].kind === 'vessel' && o.visible) vesselsShown++; if (o.userData && o.userData.fluid && o.visible) fluidShown++; });
     return { xray: T.xray, dots: !!dots && dots.visible, vesselsShown, fluidShown, tree: document.querySelectorAll('#pTree ol.steps li').length }; });
